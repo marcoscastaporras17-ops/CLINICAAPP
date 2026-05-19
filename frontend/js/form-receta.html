@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=440px, initial-scale=1.0" />
+  <title>Formulario Receta</title>
+  <link href="https://fonts.googleapis.com/css2?family=Julius+Sans+One&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; background: #8faab5;
+      font-family: 'Julius Sans One', sans-serif;
+    }
+    .screen {
+      position: relative; width: 440px; height: 956px;
+      background: #FFFFFF; overflow: hidden;
+      box-shadow: 0 12px 50px rgba(0,0,0,0.5);
+      border-radius: 48px; display: flex; flex-direction: column;
+    }
+    .header {
+      width: 100%; height: 90px; background: #004057;
+      border-radius: 48px 48px 0 0; flex-shrink: 0;
+      display: flex; align-items: center; padding: 0 24px; gap: 16px;
+    }
+    .back-btn {
+      width: 52px; height: 52px; background: #0095FF;
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 26px; cursor: pointer;
+      border: none; flex-shrink: 0;
+      transition: background 0.18s, transform 0.12s;
+    }
+    .back-btn:hover { background: #007ed6; }
+    .back-btn:active { transform: scale(0.93); }
+    .header-info { flex: 1; }
+    .header-nombre { font-size: 13px; font-weight: 700; color: #fff; letter-spacing: 1px; }
+    .header-diag { font-size: 10px; color: #8aabb8; letter-spacing: 1px; margin-top: 2px; }
+    .content {
+      flex: 1; overflow-y: auto; padding: 20px 24px 16px;
+      display: flex; flex-direction: column; gap: 0;
+    }
+    .content::-webkit-scrollbar { width: 4px; }
+    .content::-webkit-scrollbar-thumb { background: #0095FF; border-radius: 4px; }
+
+    /* Info card de la cita */
+    .cita-banner {
+      background: #f0f7ff; border: 2px solid #d0e8f8;
+      border-radius: 14px; padding: 12px 16px; margin-bottom: 18px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .cita-banner-row { display: flex; justify-content: space-between; align-items: center; }
+    .cita-banner-label { font-size: 9px; color: #8aabb8; letter-spacing: 2px; }
+    .cita-banner-val { font-size: 11px; font-weight: 700; color: #004057; letter-spacing: 0.5px; }
+
+    .section-title {
+      font-size: 11px; font-weight: 700; color: #8aabb8;
+      letter-spacing: 2.5px; margin: 16px 0 10px;
+    }
+    .divider { width: 100%; height: 1px; background: #e0ecf4; margin: 8px 0; }
+    .field-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field-label {
+      font-size: 11px; font-weight: 700; color: #004057; letter-spacing: 2px;
+    }
+    .required-star { color: #e53935; margin-left: 3px; }
+    .field-input {
+      width: 100%; height: 50px; background: #f0f4f8;
+      border: 2px solid transparent; border-radius: 14px;
+      padding: 0 16px; font-size: 13px; color: #333; outline: none;
+      font-family: 'Julius Sans One', sans-serif;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .field-input:focus { border-color: #0095FF; box-shadow: 0 0 0 3px rgba(0,149,255,0.15); background: #fff; }
+    .field-input.error-field { border-color: #e53935; background: #fff5f5; }
+    .field-input.readonly-field { background: #e8f0f5; color: #555; cursor: default; }
+    .error-msg { font-size: 10px; color: #e53935; letter-spacing: 1px; display: none; }
+    .error-msg.visible { display: block; }
+    .optional-hint { font-size: 10px; color: #b0c4ce; letter-spacing: 1px; }
+
+    /* Autocomplete */
+    .autocomplete-wrap { position: relative; }
+    .autocomplete-list {
+      position: absolute; top: 54px; left: 0; right: 0;
+      background: #fff; border: 2px solid #0095FF; border-radius: 14px;
+      z-index: 100; max-height: 180px; overflow-y: auto; display: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    }
+    .autocomplete-list.show { display: block; }
+    .autocomplete-item {
+      padding: 12px 16px; font-family: 'Julius Sans One', sans-serif;
+      font-size: 12px; color: #004057; cursor: pointer;
+      border-bottom: 1px solid #e0ecf4; transition: background 0.15s;
+    }
+    .autocomplete-item:last-child { border-bottom: none; }
+    .autocomplete-item:hover { background: #f0f7ff; }
+
+    .spacer { flex: 1; min-height: 20px; }
+    .btn-generar {
+      width: 220px; height: 68px; align-self: center;
+      background: #004057; border: none; border-radius: 30px;
+      font-family: 'Julius Sans One', sans-serif; font-size: 17px;
+      font-weight: 700; color: #fff; letter-spacing: 3px; cursor: pointer;
+      transition: background 0.18s, transform 0.12s;
+      box-shadow: 0 4px 16px rgba(0,64,87,0.3);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn-generar:hover { background: #005a7a; }
+    .btn-generar:active { transform: scale(0.98); }
+    .btn-generar:disabled { opacity: 0.6; cursor: not-allowed; }
+    .footer {
+      height: 80px; background: #004057;
+      border-radius: 0 0 48px 48px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .footer-text { font-family: 'Julius Sans One', sans-serif; font-size: 16px; font-weight: 700; color: #ffffff; letter-spacing: 3px; }
+    .saving-overlay {
+      position: absolute; inset: 0; background: rgba(0,64,87,0.82);
+      border-radius: 48px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    }
+    .saving-overlay.show { opacity: 1; pointer-events: all; }
+    .saving-spinner {
+      width: 56px; height: 56px; border: 5px solid rgba(255,255,255,0.2);
+      border-top-color: #0095FF; border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .saving-text { font-family: 'Julius Sans One', sans-serif; font-size: 15px; color: #fff; letter-spacing: 3px; }
+    .toast {
+      position: absolute; bottom: 110px; left: 50%;
+      transform: translateX(-50%); background: #004057; color: #fff;
+      padding: 12px 24px; border-radius: 30px;
+      font-family: 'Julius Sans One', sans-serif; font-size: 12px;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3); z-index: 50;
+      max-width: 370px; text-align: center;
+    }
+    .toast.show { opacity: 1; }
+    .toast.error-toast { background: #e53935; }
+    .toast.success { background: #0d7a7a; }
+  </style>
+</head>
+<body>
+<div class="screen">
+  <div class="header">
+    <button class="back-btn" onclick="window.location.href='generar-receta.html'">←</button>
+    <div class="header-info">
+      <div class="header-nombre" id="hNombre">Paciente</div>
+      <div class="header-diag" id="hDiag">Diagnóstico</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Banner resumen de la cita -->
+    <div class="cita-banner">
+      <div class="cita-banner-row">
+        <span class="cita-banner-label">ID CITA</span>
+        <span class="cita-banner-val" id="bIdCita">—</span>
+      </div>
+      <div class="cita-banner-row">
+        <span class="cita-banner-label">PACIENTE</span>
+        <span class="cita-banner-val" id="bPaciente">—</span>
+      </div>
+      <div class="cita-banner-row">
+        <span class="cita-banner-label">DIAGNÓSTICO</span>
+        <span class="cita-banner-val" id="bDiag">—</span>
+      </div>
+    </div>
+
+    <!-- DATOS DE LA RECETA -->
+    <p class="section-title">DATOS DE LA RECETA</p>
+
+    <div class="field-group">
+      <label class="field-label">FECHA DE EMISIÓN</label>
+      <input class="field-input readonly-field" type="text" id="fFechaEmision" readonly />
+    </div>
+    <div class="field-group">
+      <label class="field-label">VÁLIDA HASTA <span class="required-star">*</span></label>
+      <input class="field-input" type="date" id="fValidaHasta" oninput="limpiarError('fValidaHasta')" onchange="limpiarError('fValidaHasta')" />
+      <span class="error-msg" id="fValidaHasta-error">Campo obligatorio</span>
+    </div>
+    <div class="field-group">
+      <label class="field-label">INSTRUCCIONES GENERALES</label>
+      <input class="field-input" type="text" id="fInstrucciones" maxlength="300" placeholder="Ej: Reposo, tomar con alimentos..." />
+      <span class="optional-hint">Opcional</span>
+    </div>
+
+    <div class="divider"></div>
+    <p class="section-title">MEDICAMENTO</p>
+
+    <div class="field-group">
+      <label class="field-label">NOMBRE DEL MEDICAMENTO <span class="required-star">*</span></label>
+      <div class="autocomplete-wrap">
+        <input class="field-input" type="text" id="fMedicamento" maxlength="100"
+               oninput="filtrarMedicamentos(this.value); limpiarError('fMedicamento')"
+               placeholder="Escribe para buscar..." autocomplete="off" />
+        <div class="autocomplete-list" id="autoList"></div>
+      </div>
+      <span class="error-msg" id="fMedicamento-error">Campo obligatorio (debe existir en inventario)</span>
+    </div>
+    <div class="field-group">
+      <label class="field-label">DOSIS <span class="required-star">*</span></label>
+      <input class="field-input" type="text" id="fDosis" maxlength="100" oninput="limpiarError('fDosis')" placeholder="Ej: 500mg, 5ml..." />
+      <span class="error-msg" id="fDosis-error">Campo obligatorio</span>
+    </div>
+    <div class="field-group">
+      <label class="field-label">FRECUENCIA <span class="required-star">*</span></label>
+      <input class="field-input" type="text" id="fFrecuencia" maxlength="100" oninput="limpiarError('fFrecuencia')" placeholder="Ej: Cada 8 horas..." />
+      <span class="error-msg" id="fFrecuencia-error">Campo obligatorio</span>
+    </div>
+    <div class="field-group">
+      <label class="field-label">DURACIÓN</label>
+      <input class="field-input" type="text" id="fDuracion" maxlength="100" placeholder="Ej: 7 días..." />
+      <span class="optional-hint">Opcional</span>
+    </div>
+    <div class="field-group">
+      <label class="field-label">INDICACIONES ESPECIALES</label>
+      <input class="field-input" type="text" id="fIndicaciones" maxlength="300" placeholder="Ej: Tomar con alimentos..." />
+      <span class="optional-hint">Opcional</span>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn-generar" id="btnGenerar" onclick="generarReceta()">GENERAR</button>
+  </div>
+
+  <div class="footer"><span class="footer-text">RECETA MÉDICA</span></div>
+  <div class="saving-overlay" id="savingOverlay">
+    <div class="saving-spinner"></div>
+    <p class="saving-text">GUARDANDO...</p>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  const API_URL = 'http://localhost:3000/api';
+  const token   = localStorage.getItem('token');
+  if (!token) window.location.href = '/';
+
+  // Cargar cita desde sessionStorage
+  const cita = JSON.parse(sessionStorage.getItem('recetaCita') || '{}');
+  if (!cita.id_cita) {
+    window.location.href = 'generar-receta.html';
+  }
+
+  // Inventario de medicamentos disponibles
+  let medicamentosInventario = [];
+  let medicamentoSeleccionadoId = null;
+
+  // Helpers
+  function mostrarToast(msg, tipo) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (tipo ? ' '+tipo : '');
+    setTimeout(() => t.className = 'toast', 3200);
+  }
+  function limpiarError(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('error-field');
+    const err = document.getElementById(id + '-error');
+    if (err) err.classList.remove('visible');
+  }
+  function mostrarError(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('error-field');
+    const err = document.getElementById(id + '-error');
+    if (err) err.classList.add('visible');
+  }
+
+  // Poblar campos con datos de la cita
+  function init() {
+    // Header
+    document.getElementById('hNombre').textContent = cita.nombre_paciente || ('Paciente #' + cita.id_paciente);
+    document.getElementById('hDiag').textContent   = cita.diagnostico || 'Sin diagnóstico';
+
+    // Banner
+    document.getElementById('bIdCita').textContent   = '#' + cita.id_cita;
+    document.getElementById('bPaciente').textContent = cita.nombre_paciente || cita.id_paciente;
+    document.getElementById('bDiag').textContent     = cita.diagnostico || '—';
+
+    // Fecha emisión = hoy
+    const hoy = new Date();
+    const dd   = String(hoy.getDate()).padStart(2,'0');
+    const mm   = String(hoy.getMonth()+1).padStart(2,'0');
+    const yyyy = hoy.getFullYear();
+    document.getElementById('fFechaEmision').value = `${dd}/${mm}/${yyyy}`;
+
+    // Válida hasta = hoy + 30 días por defecto
+    const validaHasta = new Date();
+    validaHasta.setDate(validaHasta.getDate() + 30);
+    document.getElementById('fValidaHasta').value = validaHasta.toISOString().split('T')[0];
+
+    // Instrucciones generales: usar tratamiento si existe, si no motivo, si no vacío
+    const instrucciones = cita.tratamiento || cita.motivo || '';
+    if (instrucciones) {
+      document.getElementById('fInstrucciones').value = instrucciones;
+    }
+
+    // Cargar medicamentos del inventario
+    cargarMedicamentos();
+  }
+
+  async function cargarMedicamentos() {
+    try {
+      const res = await fetch(`${API_URL}/recetas/medicamentos-disponibles`, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      if (res.ok) {
+        medicamentosInventario = await res.json();
+      }
+    } catch (e) {
+      console.error('Error cargando medicamentos:', e);
+    }
+  }
+
+  // Autocompletar medicamentos
+  function filtrarMedicamentos(texto) {
+    medicamentoSeleccionadoId = null;
+    const lista = document.getElementById('autoList');
+    if (!texto || texto.length < 2) { lista.classList.remove('show'); return; }
+    const filtrados = medicamentosInventario.filter(m =>
+      m.nombre_medicamento.toLowerCase().includes(texto.toLowerCase())
+    );
+    if (filtrados.length === 0) { lista.classList.remove('show'); return; }
+    lista.innerHTML = filtrados.map(m =>
+      `<div class="autocomplete-item" onclick="seleccionarMedicamento(${m.id}, '${m.nombre_medicamento.replace(/'/g,"\\'")}')">
+        ${m.nombre_medicamento} <span style="color:#8aabb8;font-size:9px;">(stock: ${m.stock_actual})</span>
+      </div>`
+    ).join('');
+    lista.classList.add('show');
+  }
+
+  function seleccionarMedicamento(id, nombre) {
+    medicamentoSeleccionadoId = id;
+    document.getElementById('fMedicamento').value = nombre;
+    document.getElementById('autoList').classList.remove('show');
+    limpiarError('fMedicamento');
+  }
+
+  // Cerrar autocomplete al click fuera
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.autocomplete-wrap')) {
+      document.getElementById('autoList').classList.remove('show');
+    }
+  });
+
+  // Generar receta
+  async function generarReceta() {
+    let valido = true;
+    const medicamentoNombre = document.getElementById('fMedicamento').value.trim();
+    const validaHasta       = document.getElementById('fValidaHasta').value;
+    const dosis             = document.getElementById('fDosis').value.trim();
+    const frecuencia        = document.getElementById('fFrecuencia').value.trim();
+
+    if (!validaHasta) { mostrarError('fValidaHasta'); valido = false; }
+    if (!medicamentoNombre) { mostrarError('fMedicamento'); valido = false; }
+    else if (!medicamentoSeleccionadoId) {
+      // Intentar match exacto en inventario
+      const found = medicamentosInventario.find(m =>
+        m.nombre_medicamento.toLowerCase() === medicamentoNombre.toLowerCase()
+      );
+      if (found) {
+        medicamentoSeleccionadoId = found.id;
+      } else {
+        mostrarError('fMedicamento');
+        mostrarToast('Selecciona un medicamento del inventario disponible', 'error-toast');
+        valido = false;
+      }
+    }
+    if (!dosis)     { mostrarError('fDosis'); valido = false; }
+    if (!frecuencia){ mostrarError('fFrecuencia'); valido = false; }
+    if (!valido) { mostrarToast('Completa los campos obligatorios', 'error-toast'); return; }
+
+    const body = {
+      id_cita:               cita.id_cita,
+      id_paciente:           cita.id_paciente,
+      instrucciones_generales: document.getElementById('fInstrucciones').value.trim() || null,
+      valida_hasta:          validaHasta,
+      medicamentos: [{
+        nombre:       medicamentoNombre,
+        dosis:        dosis,
+        frecuencia:   frecuencia,
+        duracion:     document.getElementById('fDuracion').value.trim() || null,
+        indicaciones: document.getElementById('fIndicaciones').value.trim() || null,
+      }]
+    };
+
+    document.getElementById('btnGenerar').disabled = true;
+    document.getElementById('savingOverlay').classList.add('show');
+
+    try {
+      const res = await fetch(`${API_URL}/recetas`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        document.getElementById('savingOverlay').classList.remove('show');
+        document.getElementById('btnGenerar').disabled = false;
+        mostrarToast(data.error || 'Error al guardar la receta', 'error-toast');
+        return;
+      }
+
+      // Guardar para la vista previa
+      sessionStorage.setItem('recetaDatos', JSON.stringify({
+        idCita:         cita.id_cita,
+        idReceta:       data.id_receta,
+        idPaciente:     cita.id_paciente,
+        nombrePaciente: cita.nombre_paciente || '',
+        edadPaciente:   cita.edad || '',
+        diagnostico:    cita.diagnostico || '',
+        fechaEmision:   new Date().toISOString().split('T')[0],
+        instrucciones:  document.getElementById('fInstrucciones').value.trim(),
+        plazo:          validaHasta,
+        medicamentos:   medicamentoNombre,
+        dosis:          dosis,
+        frecuencia:     frecuencia,
+        duracion:       document.getElementById('fDuracion').value.trim(),
+        indicaciones:   document.getElementById('fIndicaciones').value.trim(),
+      }));
+
+      setTimeout(() => { window.location.href = 'receta-generada.html'; }, 1200);
+    } catch (e) {
+      document.getElementById('savingOverlay').classList.remove('show');
+      document.getElementById('btnGenerar').disabled = false;
+      mostrarToast('Error de conexión con el servidor', 'error-toast');
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

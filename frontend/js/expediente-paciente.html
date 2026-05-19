@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=440px, initial-scale=1.0" />
+  <title>Expediente Paciente</title>
+  <link href="https://fonts.googleapis.com/css2?family=Julius+Sans+One&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; background: #8faab5;
+      font-family: 'Julius Sans One', sans-serif;
+    }
+    .screen {
+      width: 440px; height: 956px; background: #FFFFFF; overflow: hidden;
+      box-shadow: 0 12px 50px rgba(0,0,0,0.5); border-radius: 48px;
+      display: flex; flex-direction: column; position: relative;
+    }
+    .header {
+      width: 100%; height: 90px; background: #004057;
+      border-radius: 48px 48px 0 0; flex-shrink: 0;
+      display: flex; align-items: center; padding: 0 24px; gap: 16px; z-index: 5;
+    }
+    .back-btn {
+      width: 52px; height: 52px; background: #0095FF;
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 22px; cursor: pointer;
+      transition: background 0.18s, transform 0.12s; flex-shrink: 0; border: none;
+    }
+    .back-btn:hover { background: #007ed6; }
+    .back-btn:active { transform: scale(0.93); }
+    .header-info { flex: 1; }
+    .header-name {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 14px; font-weight: 700; color: #fff; letter-spacing: 2px;
+    }
+    .header-sub {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 10px; color: #0095FF; letter-spacing: 1.5px; margin-top: 2px;
+    }
+    .btn-edit-header {
+      width: 42px; height: 42px; background: rgba(255,255,255,0.15);
+      border-radius: 50%; border: none; font-size: 18px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background 0.18s;
+    }
+    .btn-edit-header:hover { background: rgba(255,255,255,0.25); }
+    .content { flex: 1; overflow-y: auto; padding-bottom: 90px; }
+    .content::-webkit-scrollbar { width: 4px; }
+    .content::-webkit-scrollbar-thumb { background: #0095FF; border-radius: 4px; }
+    .patient-card {
+      background: #f0f4f8; padding: 20px 24px;
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+    .avatar {
+      width: 72px; height: 72px; background: #d0e8f5; border-radius: 50%;
+      flex-shrink: 0; display: flex; align-items: center;
+      justify-content: center; font-size: 36px; border: 3px solid #0095FF;
+    }
+    .patient-info { flex: 1; }
+    .patient-info p {
+      font-family: 'Julius Sans One', sans-serif; font-size: 12.5px;
+      color: #333; line-height: 1.7;
+    }
+    .patient-info p strong { color: #004057; }
+    .contact-title {
+      font-family: 'Julius Sans One', sans-serif; font-size: 12px;
+      color: #0095FF; margin-top: 4px; font-weight: 700;
+    }
+    .contact-item { font-size: 11.5px; color: #444; line-height: 1.6; padding-left: 8px; }
+    .section { padding: 14px 24px; border-top: 1px solid #e0e8f0; }
+    .section-title {
+      font-family: 'Julius Sans One', sans-serif; font-size: 13px; font-weight: 700;
+      color: #0095FF; letter-spacing: 1px; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .section-title .icon { font-size: 15px; }
+    .section p {
+      font-family: 'Julius Sans One', sans-serif; font-size: 12px;
+      color: #333; line-height: 1.7;
+    }
+    .section p.label { color: #0095FF; font-size: 11.5px; margin-bottom: 2px; }
+    .empty-section {
+      font-family: 'Julius Sans One', sans-serif; font-size: 11px;
+      color: #aaa; font-style: italic; padding: 4px 0;
+    }
+    .modal-overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 100; border-radius: 48px;
+      display: none; align-items: flex-end;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      background: #fff; border-radius: 32px 32px 48px 48px;
+      width: 100%; max-height: 82%; overflow-y: auto;
+      padding: 28px 28px 36px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .modal-sheet::-webkit-scrollbar { width: 3px; }
+    .modal-sheet::-webkit-scrollbar-thumb { background: #0095FF; border-radius: 3px; }
+    .modal-title {
+      font-family: 'Julius Sans One', sans-serif; font-size: 16px;
+      color: #004057; font-weight: 700; letter-spacing: 2px; margin-bottom: 4px;
+    }
+    .modal-label {
+      font-family: 'Julius Sans One', sans-serif; font-size: 12px;
+      color: #0095FF; letter-spacing: 1px; margin-bottom: 4px; display: block;
+    }
+    textarea {
+      width: 100%; background: #f0f4f8; border: 2px solid transparent;
+      border-radius: 12px; padding: 10px 14px;
+      font-family: 'Julius Sans One', sans-serif; font-size: 12px;
+      color: #333; outline: none; resize: vertical; min-height: 70px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    textarea:focus {
+      border-color: #0095FF; box-shadow: 0 0 0 3px rgba(0,149,255,0.12);
+      background: #fff;
+    }
+    .modal-btn-row { display: flex; gap: 12px; margin-top: 6px; }
+    .btn-guardar {
+      flex: 1; height: 54px; background: #004057; border: none;
+      border-radius: 30px; font-family: 'Julius Sans One', sans-serif;
+      font-size: 14px; letter-spacing: 3px; color: #fff;
+      cursor: pointer; font-weight: 700;
+      transition: background 0.18s, transform 0.12s;
+    }
+    .btn-guardar:hover { background: #006080; }
+    .btn-guardar:active { transform: scale(0.97); }
+    .btn-guardar:disabled { background: #aac6d9; cursor: not-allowed; }
+    .btn-cancelar {
+      height: 54px; padding: 0 22px; background: transparent;
+      border: 2px solid #ccc; border-radius: 30px;
+      font-family: 'Julius Sans One', sans-serif; font-size: 13px;
+      color: #888; cursor: pointer; transition: border-color 0.18s;
+    }
+    .btn-cancelar:hover { border-color: #e53935; color: #e53935; }
+    .footer {
+      height: 80px; background: #004057;
+      border-radius: 0 0 48px 48px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; gap: 12px;
+    }
+    .footer-btn {
+      flex: 1; height: 54px; background: #0095FF; border: none;
+      border-radius: 30px; font-family: 'Julius Sans One', sans-serif;
+      font-size: 13px; letter-spacing: 2px; color: #fff;
+      cursor: pointer; font-weight: 700; display: flex;
+      align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.18s, transform 0.12s;
+    }
+    .footer-btn:hover { background: #007ed6; }
+    .footer-btn:active { transform: scale(0.97); }
+    .footer-btn.teal { background: #0d7a7a; }
+    .footer-btn.teal:hover { background: #0a6060; }
+    .toast {
+      position: absolute; bottom: 100px; left: 50%;
+      transform: translateX(-50%); background: #004057; color: #fff;
+      padding: 12px 24px; border-radius: 30px;
+      font-family: 'Julius Sans One', sans-serif; font-size: 13px;
+      white-space: nowrap; opacity: 0; pointer-events: none;
+      transition: opacity 0.3s; box-shadow: 0 4px 16px rgba(0,0,0,0.3); z-index: 200;
+    }
+    .toast.show { opacity: 1; }
+    .toast.error-toast { background: #e53935; }
+    .toast.success { background: #0d7a7a; }
+    .loading-state {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 60px 24px; gap: 16px;
+    }
+    .spinner {
+      width: 36px; height: 36px; border: 4px solid rgba(0,149,255,0.2);
+      border-top-color: #0095FF; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      font-family: 'Julius Sans One', sans-serif; font-size: 13px;
+      color: #8aabb8; letter-spacing: 2px;
+    }
+
+    /* ── Tarjetas de notas de evolución ── */
+    .notas-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .nota-card {
+      background: #f0f6fb;
+      border-left: 4px solid #0095FF;
+      border-radius: 0 12px 12px 0;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nota-card-fecha {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 10.5px;
+      color: #0095FF;
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+
+    .nota-card-row {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .nota-card-key {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 10px;
+      color: #7aabbc;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .nota-card-val {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 12px;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* Nota libre (texto que no sigue el formato de bloques) */
+    .nota-libre {
+      background: #f7f7f7;
+      border-left: 4px solid #b0c8d4;
+      border-radius: 0 12px 12px 0;
+      padding: 10px 14px;
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 12px;
+      color: #555;
+      line-height: 1.7;
+    }
+
+    /* Resaltado para cita/padecimiento dentro de la tarjeta */
+    .nota-card-row.highlight-cita .nota-card-key {
+      color: #004057;
+      font-size: 10.5px;
+    }
+    .nota-card-row.highlight-cita .nota-card-val {
+      color: #004057;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    .nota-card-divider {
+      border: none;
+      border-top: 1px dashed #c5dce8;
+      margin: 6px 0;
+    }
+  </style>
+</head>
+<body>
+<div class="screen">
+
+  <div class="header">
+    <button class="back-btn" onclick="window.location.href='buscar-paciente.html'">←</button>
+    <div class="header-info">
+      <div class="header-name" id="headerNombre">Cargando...</div>
+      <div class="header-sub">EXPEDIENTE CLÍNICO</div>
+    </div>
+    <!-- solo lectura: sin botón de edición -->
+  </div>
+
+  <div class="content" id="mainContent">
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <span class="loading-text">CARGANDO EXPEDIENTE...</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="footer-btn teal" style="flex:1" onclick="window.location.href='buscar-paciente.html'">← VOLVER</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  const API_URL = 'http://localhost:3000/api';
+  let paciente   = null;
+  let expediente = null;
+
+  function txt(val) { return val && val.trim() ? val.trim() : null; }
+
+  function mostrarToast(msg, tipo) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (tipo ? ' ' + tipo : '');
+    setTimeout(() => t.className = 'toast', 2800);
+  }
+
+  function calcularEdad(fechaNac) {
+    if (!fechaNac) return '—';
+    const hoy = new Date();
+    const nac = new Date(fechaNac);
+    let edad  = hoy.getFullYear() - nac.getFullYear();
+    const m   = hoy.getMonth() - nac.getMonth();
+    if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+    return edad + ' años';
+  }
+
+  function fmtFecha(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' });
+  }
+
+  // ── Parsea notas_adicionales y devuelve HTML con tarjetas ──
+  function renderizarNotas(texto) {
+    // Separar bloques por el separador "--- NOTA DE EVOLUCIÓN"
+    const bloques = texto.split(/(?=--- NOTA DE EVOLUCIÓN)/);
+
+    const tarjetas = bloques.map(bloque => {
+      bloque = bloque.trim();
+      if (!bloque) return '';
+
+      // Bloque con formato estructurado
+      const encabezado = bloque.match(/^--- NOTA DE EVOLUCIÓN \[([^\]]+)\] ---/);
+      if (encabezado) {
+        const fecha = encabezado[1];
+        const cuerpo = bloque.replace(/^--- NOTA DE EVOLUCIÓN \[[^\]]+\] ---\n?/, '');
+
+        const campos = {
+          'MOTIVO':          null,
+          'DIAGNÓSTICO':     null,
+          'EVOLUCIÓN':       null,
+          'ESTADO ACTUAL':   null,
+          'SÍNTOMAS':        null,
+          'TRATAMIENTO':     null,
+        };
+
+        // Extraer cada campo
+        const lineas = cuerpo.split('\n');
+        lineas.forEach(linea => {
+          for (const clave of Object.keys(campos)) {
+            if (linea.startsWith(clave + ':')) {
+              campos[clave] = linea.slice(clave.length + 1).trim();
+            }
+          }
+        });
+
+        const CAMPOS_CITA = new Set(['MOTIVO', 'DIAGNÓSTICO']);
+
+        const filas = Object.entries(campos)
+          .filter(([, val]) => val)
+          .map(([key, val], i, arr) => {
+            const esCita    = CAMPOS_CITA.has(key);
+            const esPrimero = i === 0;
+            // Separador visual entre datos de cita y datos de evolución
+            const sepAntes  = !esCita && arr[i - 1] && CAMPOS_CITA.has(arr[i - 1][0])
+              ? '<hr class="nota-card-divider">'
+              : '';
+            return `
+              ${sepAntes}
+              <div class="nota-card-row${esCita ? ' highlight-cita' : ''}">
+                <span class="nota-card-key">${key}</span>
+                <span class="nota-card-val">${val}</span>
+              </div>
+            `;
+          }).join('');
+
+        return `
+          <div class="nota-card">
+            <span class="nota-card-fecha">📅 ${fecha}</span>
+            ${filas}
+          </div>
+        `;
+      }
+
+      // Texto libre sin formato estructurado
+      return `<div class="nota-libre">${bloque.replace(/\n/g, '<br>')}</div>`;
+    }).join('');
+
+    return `<div class="notas-list">${tarjetas}</div>`;
+  }
+
+  function renderizarContenido() {
+    const p   = paciente;
+    const exp = expediente;
+
+    document.getElementById('headerNombre').textContent =
+      (p.nombre_completo || 'Paciente').toUpperCase();
+
+    const contenido = `
+      <div class="patient-card">
+        <div class="avatar">👤</div>
+        <div class="patient-info">
+          <p><strong>Nombre:</strong> ${p.nombre_completo || '—'}</p>
+          <p><strong>Edad:</strong> ${calcularEdad(p.fecha_nacimiento)}</p>
+          <p><strong>Sexo:</strong> ${p.genero || '—'}</p>
+          <p><strong>F. nacimiento:</strong> ${fmtFecha(p.fecha_nacimiento)}</p>
+          <p><strong>ID Paciente:</strong> ${p.id || '—'}</p>
+          <p><strong>CURP:</strong> ${p.curp || '—'}</p>
+          <p class="contact-title">Contacto:</p>
+          <p class="contact-item">📞 ${p.telefono || '—'}</p>
+          <p class="contact-item">✉️ ${p.email || '—'}</p>
+          <p class="contact-item">📍 ${p.direccion || '—'}</p>
+          ${p.contacto_emergencia_nombre ? `
+          <p class="contact-title">Emergencia:</p>
+          <p class="contact-item">👤 ${p.contacto_emergencia_nombre}</p>
+          <p class="contact-item">📞 ${p.contacto_emergencia_telefono || '—'}</p>` : ''}
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="icon">🏥</span> Antecedentes Médicos</div>
+        ${exp && txt(exp.antecedentes_patologicos)
+          ? `<p>${exp.antecedentes_patologicos}</p>`
+          : '<p class="empty-section">Sin antecedentes registrados</p>'}
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="icon">⚠️</span> Alergias</div>
+        ${exp && txt(exp.alergias)
+          ? `<p>${exp.alergias}</p>`
+          : '<p class="empty-section">Sin alergias registradas</p>'}
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="icon">👨‍👩‍👦</span> Antecedentes Familiares</div>
+        ${exp && txt(exp.antecedentes_familiares)
+          ? `<p>${exp.antecedentes_familiares}</p>`
+          : '<p class="empty-section">Sin antecedentes familiares registrados</p>'}
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="icon">📝</span> Notas del Médico</div>
+        ${exp && txt(exp.notas_adicionales)
+          ? renderizarNotas(exp.notas_adicionales)
+          : '<p class="empty-section">Sin notas registradas</p>'}
+      </div>
+
+      ${exp ? `
+      <div class="section">
+        <div class="section-title"><span class="icon">🗓️</span> Registro del Expediente</div>
+        <p class="label">Creado:</p>
+        <p>${fmtFecha(exp.fecha_creacion)}</p>
+        <p class="label" style="margin-top:6px">Última actualización:</p>
+        <p>${fmtFecha(exp.fecha_actualizacion)}</p>
+        <p class="label" style="margin-top:6px">Actualizado por:</p>
+        <p>${exp.usuario_actualizacion || '—'}</p>
+      </div>` : ''}
+    `;
+
+    document.getElementById('mainContent').innerHTML = contenido;
+  }
+
+  async function cargarDatos() {
+    const raw = sessionStorage.getItem('paciente_actual');
+    if (!raw) {
+      mostrarToast('No se encontró el paciente. Vuelve a buscar.', 'error-toast');
+      setTimeout(() => window.location.href = 'buscar-paciente.html', 1800);
+      return;
+    }
+    paciente = JSON.parse(raw);
+
+    const token = localStorage.getItem('token');
+    try {
+      const res = await fetch(`${API_URL}/expedientes-medico/paciente/${paciente.id}`, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      if (res.ok) {
+        expediente = await res.json();
+      } else if (res.status === 404) {
+        expediente = null;
+      } else {
+        throw new Error('Error al obtener expediente');
+      }
+    } catch (e) {
+      console.error('Error cargando expediente:', e);
+      expediente = null;
+    }
+
+    renderizarContenido();
+  }
+
+  cargarDatos();
+</script>
+</body>
+</html>

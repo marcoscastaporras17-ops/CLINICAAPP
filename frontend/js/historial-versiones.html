@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=440px, initial-scale=1.0" />
+  <title>Versiones de Expediente</title>
+  <link href="https://fonts.googleapis.com/css2?family=Julius+Sans+One&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #8faab5;
+      font-family: 'Julius Sans One', sans-serif;
+    }
+
+    .screen {
+      position: relative;
+      width: 440px;
+      height: 956px;
+      background: #FFFFFF;
+      overflow: hidden;
+      box-shadow: 0 12px 50px rgba(0,0,0,0.5);
+      border-radius: 48px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      width: 100%;
+      height: 90px;
+      background: #004057;
+      border-radius: 48px 48px 0 0;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+    }
+
+    .back-btn {
+      width: 52px;
+      height: 52px;
+      background: #0095FF;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      cursor: pointer;
+      border: none;
+      flex-shrink: 0;
+      transition: background 0.18s, transform 0.12s;
+    }
+    .back-btn:hover { background: #007ed6; }
+    .back-btn:active { transform: scale(0.93); }
+
+    /* ── Vista principal ── */
+    .view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 28px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .view::-webkit-scrollbar { width: 4px; }
+    .view::-webkit-scrollbar-thumb { background: #0095FF; border-radius: 4px; }
+
+    /* ── Pantalla búsqueda por fecha ── */
+    .search-screen {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      border-radius: 48px;
+      display: flex;
+      flex-direction: column;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(100%);
+      transition: opacity 0.28s, transform 0.28s;
+    }
+    .search-screen.show {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateX(0);
+    }
+
+    .search-header {
+      width: 100%;
+      height: 90px;
+      background: #004057;
+      border-radius: 48px 48px 0 0;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+    }
+
+    .search-body {
+      flex: 1;
+      padding: 36px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .search-title {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #004057;
+      letter-spacing: 2px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 8px; }
+
+    .field-label {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #004057;
+      letter-spacing: 1.5px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 56px;
+      background: #f0f4f8;
+      border: 2px solid transparent;
+      border-radius: 16px;
+      padding: 0 18px;
+      font-size: 14px;
+      color: #333;
+      outline: none;
+      font-family: 'Julius Sans One', sans-serif;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .search-input:focus {
+      border-color: #0095FF;
+      box-shadow: 0 0 0 3px rgba(0,149,255,0.15);
+      background: #fff;
+    }
+    .search-input.error-field { border-color: #e53935; background: #fff5f5; }
+
+    .error-msg {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 10px;
+      color: #e53935;
+      margin-top: 2px;
+      display: none;
+    }
+    .error-msg.visible { display: block; }
+
+    .btn-buscar {
+      width: 100%;
+      height: 56px;
+      background: #0095FF;
+      border: none;
+      border-radius: 16px;
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      letter-spacing: 3px;
+      transition: background 0.18s, transform 0.12s;
+      margin-top: auto;
+    }
+    .btn-buscar:hover { background: #007ed6; }
+    .btn-buscar:active { transform: scale(0.97); }
+    .btn-buscar:disabled { background: #a0c8f0; cursor: not-allowed; }
+
+    .search-footer {
+      height: 80px;
+      background: #004057;
+      border-radius: 0 0 48px 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-footer-text {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 3px;
+    }
+
+    /* ── Elementos vista principal ── */
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .page-title {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #004057;
+      letter-spacing: 2px;
+      line-height: 1.4;
+    }
+
+    .search-btn {
+      width: 48px;
+      height: 48px;
+      background: #0095FF;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.12s;
+    }
+    .search-btn:hover { background: #007ed6; }
+    .search-btn:active { transform: scale(0.93); }
+
+    .patient-name-tag {
+      background: #e8f0f5;
+      border-radius: 12px;
+      padding: 8px 16px;
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 11px;
+      color: #004057;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+    }
+
+    .version-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .version-row {
+      background: #e8f0f5;
+      border-radius: 20px;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color 0.18s, background 0.18s, transform 0.12s;
+    }
+    .version-row:hover { border-color: #0095FF; background: #d8ecf8; }
+    .version-row:active { transform: scale(0.98); }
+
+    .version-info { display: flex; flex-direction: column; gap: 3px; }
+
+    .row-label {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #004057;
+      letter-spacing: 2px;
+    }
+
+    .row-time {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 10px;
+      color: #6a8fa0;
+      letter-spacing: 0.5px;
+    }
+
+    .row-date {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: #004057;
+      letter-spacing: 1px;
+    }
+
+    .row-arrow { color: #0095FF; font-size: 20px; margin-left: 10px; }
+
+    .loading-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      gap: 14px;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 4px solid rgba(0,149,255,0.2);
+      border-top-color: #0095FF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-text {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 11px;
+      color: #8aabb8;
+      letter-spacing: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 24px;
+    }
+
+    .empty-state p {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 12px;
+      color: #8aabb8;
+      letter-spacing: 1px;
+      line-height: 2;
+    }
+
+    .footer {
+      height: 80px;
+      background: #004057;
+      border-radius: 0 0 48px 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-text {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 3px;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #004057;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 13px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+    .toast.error-toast { background: #e53935; }
+    .toast.success { background: #0d7a7a; }
+  </style>
+</head>
+<body>
+
+<div class="screen">
+
+  <div class="header">
+    <button class="back-btn" onclick="window.location.href='historial-expediente.html'">🩺</button>
+  </div>
+
+  <div class="view" id="mainView">
+    <div class="top-row">
+      <p class="page-title">HISTORIAL DE<br>MODIFICACIONES</p>
+      <button class="search-btn" onclick="abrirBusqueda()">🔍</button>
+    </div>
+
+    <div class="patient-name-tag" id="patientTag">—</div>
+
+    <div id="versionList">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <span class="loading-text">CARGANDO...</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="footer-text">HISTORIAL</span>
+  </div>
+
+  <!-- ── Pantalla búsqueda por fecha ── -->
+  <div class="search-screen" id="searchScreen">
+    <div class="search-header">
+      <button class="back-btn" onclick="cerrarBusqueda()">🩺</button>
+    </div>
+
+    <div class="search-body">
+      <p class="search-title">BUSCAR POR FECHA</p>
+
+      <div class="field-group">
+        <label class="field-label">FECHA</label>
+        <input type="text" class="search-input" id="searchFecha"
+               placeholder="DD/MM/AAAA" maxlength="10"
+               oninput="formatearFecha(this)"
+               onkeydown="if(event.key==='Enter') ejecutarBusqueda()" />
+        <span class="error-msg" id="searchFecha-error">Formato inválido (DD/MM/AAAA)</span>
+      </div>
+
+      <button class="btn-buscar" id="btnBuscarFecha" onclick="ejecutarBusqueda()">BUSCAR</button>
+    </div>
+
+    <div class="search-footer">
+      <span class="search-footer-text">HISTORIAL</span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+</div>
+
+<script>
+  const API_URL     = 'http://localhost:3000/api';
+  const idPaciente  = sessionStorage.getItem('pacienteId');
+  const nombrePac   = sessionStorage.getItem('pacienteNombre') || 'Paciente';
+  let   todasVersiones = [];
+
+  document.getElementById('patientTag').textContent =
+    (idPaciente ? '#' + idPaciente + ' · ' : '') + nombrePac;
+
+  // ── Helpers ─────────────────────────────────────────────
+  function fmtFechaCorta(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+
+  function fmtHora(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function mostrarToast(msg, tipo) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (tipo ? ' ' + tipo : '');
+    setTimeout(() => t.className = 'toast', 2800);
+  }
+
+  // ── Render versiones ─────────────────────────────────────
+  function renderVersiones(lista) {
+    const container = document.getElementById('versionList');
+
+    if (!lista || lista.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <p>SIN VERSIONES<br>PARA ESTA FECHA</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = '<div class="version-list">' +
+      lista.map((v, i) => {
+        const num   = lista.length - i; // número de versión descendente
+        const fecha = fmtFechaCorta(v.fecha_modificacion);
+        const hora  = fmtHora(v.fecha_modificacion);
+        return `
+          <div class="version-row" onclick="verDetalle(${v.id})">
+            <div class="version-info">
+              <span class="row-label">VERSIÓN ${num}</span>
+              <span class="row-time">${hora} · ${v.usuario_actualizacion || '—'}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="row-date">${fecha}</span>
+              <span class="row-arrow">›</span>
+            </div>
+          </div>
+        `;
+      }).join('') + '</div>';
+  }
+
+  // ── Cargar versiones del servidor ────────────────────────
+  async function cargarVersiones(fecha) {
+    if (!idPaciente) {
+      document.getElementById('versionList').innerHTML = `
+        <div class="empty-state"><p>NO SE ENCONTRÓ<br>EL PACIENTE</p></div>
+      `;
+      return;
+    }
+
+    const token = localStorage.getItem('token');
+    let url = `${API_URL}/expedientes-medico/historial-modificaciones/versiones/${idPaciente}`;
+    if (fecha) url += `?fecha=${encodeURIComponent(fecha)}`;
+
+    try {
+      const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
+      if (!res.ok) throw new Error('Error');
+      const data = await res.json();
+      todasVersiones = data;
+      renderVersiones(data);
+    } catch (e) {
+      console.error(e);
+      document.getElementById('versionList').innerHTML = `
+        <div class="empty-state"><p>ERROR DE CONEXIÓN</p></div>
+      `;
+    }
+  }
+
+  // ── Ver detalle de una versión ────────────────────────────
+  function verDetalle(idHistorial) {
+    sessionStorage.setItem('historialVersionId', idHistorial);
+    window.location.href = 'expediente-paciente-2.html';
+  }
+
+  // ── Pantalla búsqueda ─────────────────────────────────────
+  function abrirBusqueda() {
+    document.getElementById('searchScreen').classList.add('show');
+    setTimeout(() => document.getElementById('searchFecha').focus(), 300);
+  }
+
+  function cerrarBusqueda() {
+    document.getElementById('searchScreen').classList.remove('show');
+    document.getElementById('searchFecha').value = '';
+    document.getElementById('searchFecha').classList.remove('error-field');
+    document.getElementById('searchFecha-error').classList.remove('visible');
+  }
+
+  function formatearFecha(input) {
+    let val = input.value.replace(/[^\d]/g, '');
+    let result = '';
+    if (val.length > 0) result = val.slice(0, 2);
+    if (val.length > 2) result += '/' + val.slice(2, 4);
+    if (val.length > 4) result += '/' + val.slice(4, 8);
+    input.value = result;
+    input.classList.remove('error-field');
+    document.getElementById('searchFecha-error').classList.remove('visible');
+  }
+
+  function validarFecha(val) {
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(val)) return false;
+    const [d, m, y] = val.split('/').map(Number);
+    return m >= 1 && m <= 12 && d >= 1 && d <= 31 && y >= 1900;
+  }
+
+  async function ejecutarBusqueda() {
+    const fecha = document.getElementById('searchFecha').value.trim();
+    if (!fecha || !validarFecha(fecha)) {
+      document.getElementById('searchFecha').classList.add('error-field');
+      document.getElementById('searchFecha-error').classList.add('visible');
+      return;
+    }
+
+    const btn = document.getElementById('btnBuscarFecha');
+    btn.disabled = true;
+    btn.textContent = '...';
+
+    try {
+      await cargarVersiones(fecha);
+      cerrarBusqueda();
+      mostrarToast(todasVersiones.length
+        ? `${todasVersiones.length} versión(es) encontrada(s)`
+        : 'Sin resultados para esa fecha', todasVersiones.length ? 'success' : 'error-toast');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'BUSCAR';
+    }
+  }
+
+  // ── Init ─────────────────────────────────────────────────
+  cargarVersiones();
+</script>
+
+</body>
+</html>

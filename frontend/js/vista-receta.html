@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=440px, initial-scale=1.0" />
+  <title>Vista Receta</title>
+  <link href="https://fonts.googleapis.com/css2?family=Julius+Sans+One&display=swap" rel="stylesheet" />
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; background: #8faab5;
+      font-family: 'Julius Sans One', sans-serif;
+    }
+    .screen {
+      position: relative; width: 440px; height: 956px;
+      background: #FFFFFF; overflow: hidden;
+      box-shadow: 0 12px 50px rgba(0,0,0,0.5);
+      border-radius: 48px; display: flex; flex-direction: column;
+    }
+    .header {
+      width: 100%; height: 90px; background: #004057;
+      border-radius: 48px 48px 0 0; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+    }
+    .back-btn {
+      width: 52px; height: 52px; background: #0095FF;
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 26px; cursor: pointer;
+      border: none; flex-shrink: 0;
+      transition: background 0.18s, transform 0.12s;
+    }
+    .back-btn:hover { background: #007ed6; }
+    .back-btn:active { transform: scale(0.93); }
+    .btn-index {
+      height: 38px; padding: 0 18px;
+      background: transparent; border: 2px solid rgba(255,255,255,0.4);
+      border-radius: 20px; color: #fff;
+      font-family: 'Julius Sans One', sans-serif; font-size: 10px;
+      letter-spacing: 2px; cursor: pointer;
+      transition: background 0.18s, border-color 0.18s;
+    }
+    .btn-index:hover { background: rgba(255,255,255,0.12); border-color: #fff; }
+
+    .content {
+      flex: 1; overflow-y: auto; padding: 20px 18px 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .content::-webkit-scrollbar { width: 4px; }
+    .content::-webkit-scrollbar-thumb { background: #0095FF; border-radius: 4px; }
+
+    /* Tarjeta receta */
+    .receta-card {
+      background: #fff; border: 2px solid #004057;
+      border-radius: 14px; padding: 18px 16px; display: flex;
+      flex-direction: column; gap: 10px;
+    }
+    .rec-header {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; border-bottom: 2px solid #004057;
+      padding-bottom: 10px;
+    }
+    .rec-logo {
+      font-size: 14px; font-weight: 700; color: #004057; letter-spacing: 2px;
+    }
+    .rec-folio { text-align: right; }
+    .rec-folio-label { font-size: 9px; color: #8aabb8; letter-spacing: 2px; }
+    .rec-folio-num { font-size: 18px; font-weight: 700; color: #004057; }
+    .rec-fecha { font-size: 9px; color: #8aabb8; letter-spacing: 1px; }
+
+    .rec-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px;
+    }
+    .rec-field { display: flex; flex-direction: column; gap: 2px; }
+    .rec-lbl { font-size: 8px; letter-spacing: 2px; color: #8aabb8; }
+    .rec-val {
+      font-size: 11px; font-weight: 700; color: #004057;
+      border-bottom: 1px solid #ccd8e0; padding-bottom: 3px;
+    }
+
+    .rec-section { font-size: 9px; letter-spacing: 2.5px; color: #8aabb8; margin: 4px 0 2px; }
+
+    .rec-meds {
+      background: #f4f8fb; border-radius: 8px; padding: 10px 12px;
+    }
+    .rec-med-line { font-size: 11px; font-weight: 700; color: #004057; line-height: 1.8; }
+    .rec-instrucciones {
+      font-size: 10px; color: #555; margin-top: 6px;
+      padding-top: 6px; border-top: 1px dashed #ccd8e0;
+    }
+
+    .rec-footer {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-top: 6px; padding-top: 10px; border-top: 2px solid #004057;
+    }
+    .rec-firma { text-align: center; }
+    .rec-firma-line { width: 100px; height: 1px; background: #004057; margin: 22px auto 4px; }
+    .rec-firma-label { font-size: 8px; letter-spacing: 2px; color: #8aabb8; }
+    .rec-plazo {
+      background: #004057; color: #fff; border-radius: 20px;
+      padding: 4px 12px; font-size: 9px; letter-spacing: 1.5px;
+    }
+
+    /* QR section */
+    .qr-section {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 14px 0 4px;
+    }
+    .qr-label {
+      font-size: 9px; letter-spacing: 2.5px; color: #8aabb8;
+    }
+    #qrcode {
+      border: 2px solid #e0ecf4; border-radius: 10px; padding: 8px;
+      background: #fff;
+    }
+    #qrcode canvas, #qrcode img { display: block; }
+    .qr-hint {
+      font-size: 8px; color: #b0c4ce; letter-spacing: 1.5px; text-align: center;
+    }
+
+    .footer {
+      height: 80px; background: #004057;
+      border-radius: 0 0 48px 48px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .footer-text {
+      font-family: 'Julius Sans One', sans-serif; font-size: 20px;
+      font-weight: 700; color: #ffffff; letter-spacing: 3px;
+    }
+  </style>
+</head>
+<body>
+<div class="screen">
+  <div class="header">
+    <button class="back-btn" onclick="window.location.href='receta-generada.html'">🩺</button>
+    <button class="btn-index" onclick="window.location.href='index-medico.html'">⌂ INICIO</button>
+  </div>
+  <div class="content" id="recetaContent">
+    <!-- Se llena con JS -->
+  </div>
+  <div class="footer">
+    <span class="footer-text">RECETA</span>
+  </div>
+</div>
+<script>
+  const d = JSON.parse(sessionStorage.getItem('recetaDatos') || '{}');
+
+  const fecha = d.fechaEmision
+    ? new Date(d.fechaEmision + 'T12:00:00').toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'})
+    : '—';
+
+  const tarjeta = `
+    <div class="receta-card">
+      <div class="rec-header">
+        <div class="rec-logo">🩺 SISTEMA MÉDICO</div>
+        <div class="rec-folio">
+          <div class="rec-folio-label">RECETA</div>
+          <div class="rec-folio-num">${d.idCita||'—'}</div>
+          <div class="rec-fecha">${fecha}</div>
+        </div>
+      </div>
+      <div class="rec-grid">
+        <div class="rec-field"><span class="rec-lbl">PACIENTE</span><span class="rec-val">${d.nombrePaciente||d.idPaciente||'—'}</span></div>
+        <div class="rec-field"><span class="rec-lbl">EDAD</span><span class="rec-val">${d.edadPaciente ? d.edadPaciente+' años' : '—'}</span></div>
+        <div class="rec-field"><span class="rec-lbl">ID PACIENTE</span><span class="rec-val">${d.idPaciente||'—'}</span></div>
+        <div class="rec-field"><span class="rec-lbl">ID MÉDICO</span><span class="rec-val">${d.idMedico||'—'}</span></div>
+        <div class="rec-field" style="grid-column:1/-1"><span class="rec-lbl">DIAGNÓSTICO</span><span class="rec-val">${d.diagnostico||'—'}</span></div>
+      </div>
+      <p class="rec-section">TRATAMIENTO</p>
+      <div class="rec-meds">
+        <div class="rec-med-line">💊 ${d.medicamentos||'—'}</div>
+        <div class="rec-med-line">· Dosis: ${d.dosis||'—'}</div>
+        <div class="rec-med-line">· Frecuencia: ${d.frecuencia||'—'}</div>
+        ${d.duracion ? `<div class="rec-med-line">· Duración: ${d.duracion}</div>` : ''}
+        ${d.indicaciones ? `<div class="rec-med-line">· Indicaciones: ${d.indicaciones}</div>` : ''}
+        ${d.instrucciones ? `<div class="rec-instrucciones">Instrucciones: ${d.instrucciones}</div>` : ''}
+      </div>
+      <div class="rec-footer">
+        <div class="rec-firma">
+          <div class="rec-firma-line"></div>
+          <div class="rec-firma-label">FIRMA DEL MÉDICO</div>
+        </div>
+        <div class="rec-plazo">VÁLIDA: ${d.plazo||'—'}</div>
+      </div>
+    </div>
+    <div class="qr-section">
+      <span class="qr-label">VERIFICACIÓN DE RECETA</span>
+      <div id="qrcode"></div>
+      <span class="qr-hint">ESCANEA PARA VERIFICAR AUTENTICIDAD</span>
+    </div>`;
+
+  document.getElementById('recetaContent').innerHTML = tarjeta;
+
+  // Generar QR con los datos de la receta
+  const qrData = JSON.stringify({
+    cita: d.idCita || '—',
+    paciente: d.idPaciente || '—',
+    medico: d.idMedico || '—',
+    fecha: d.fechaEmision || '—',
+    medicamento: d.medicamentos || '—',
+    dosis: d.dosis || '—',
+    frecuencia: d.frecuencia || '—',
+    plazo: d.plazo || '—'
+  });
+
+  new QRCode(document.getElementById('qrcode'), {
+    text: qrData,
+    width: 120,
+    height: 120,
+    colorDark: '#004057',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=440px, initial-scale=1.0" />
+  <title>Citas Agendadas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Julius+Sans+One&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; background: #8faab5;
+      font-family: 'Julius Sans One', sans-serif;
+    }
+    .screen {
+      position: relative; width: 440px; height: 956px; background: #FFFFFF;
+      overflow: hidden; box-shadow: 0 12px 50px rgba(0,0,0,0.5);
+      border-radius: 48px; display: flex; flex-direction: column;
+    }
+    .header {
+      width: 100%; height: 90px; background: #004057;
+      border-radius: 48px 48px 0 0; flex-shrink: 0;
+      display: flex; align-items: center; padding: 0 24px;
+    }
+    .back-btn {
+      width: 52px; height: 52px; background: #0095FF; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; cursor: pointer; border: none; flex-shrink: 0;
+      transition: background 0.18s, transform 0.12s;
+    }
+    .back-btn:hover { background: #007ed6; }
+    .back-btn:active { transform: scale(0.93); }
+    .content {
+      flex: 1; overflow-y: auto; padding: 28px 28px 16px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .content::-webkit-scrollbar { width: 4px; }
+    .content::-webkit-scrollbar-thumb { background: #0095FF; border-radius: 4px; }
+    .top-row {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 4px;
+    }
+    .page-title {
+      font-family: 'Julius Sans One', sans-serif; font-size: 15px;
+      font-weight: 700; color: #004057; letter-spacing: 2px;
+    }
+    .date-label {
+      font-family: 'Julius Sans One', sans-serif; font-size: 11px;
+      color: #8aabb8; letter-spacing: 2px;
+    }
+    .cita-list { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Card normal */
+    .cita-card {
+      background: linear-gradient(135deg, #0071b3 0%, #0095FF 100%);
+      border-radius: 22px; padding: 0 20px; height: 80px;
+      display: flex; align-items: center; gap: 16px;
+      cursor: pointer; border: 2px solid transparent;
+      transition: transform 0.12s, box-shadow 0.18s, filter 0.18s;
+      box-shadow: 0 4px 18px rgba(0,149,255,0.25);
+    }
+    .cita-card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,149,255,0.4); filter: brightness(1.07); }
+    .cita-card:active { transform: scale(0.98); }
+
+    /* Card completada */
+    .cita-card.completada {
+      background: linear-gradient(135deg, #0a6060, #0d7a7a);
+      box-shadow: 0 4px 18px rgba(13,122,122,0.25);
+    }
+    .cita-card.completada:hover { box-shadow: 0 8px 28px rgba(13,122,122,0.4); }
+
+    .cita-avatar {
+      width: 48px; height: 48px; background: rgba(255,255,255,0.18);
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 26px; flex-shrink: 0;
+    }
+    .cita-info { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .cita-nombre {
+      font-family: 'Julius Sans One', sans-serif; font-size: 13px;
+      font-weight: 700; color: #ffffff; letter-spacing: 1.5px;
+    }
+    .cita-hora {
+      font-family: 'Julius Sans One', sans-serif; font-size: 11px;
+      color: rgba(255,255,255,0.78); letter-spacing: 1.5px;
+    }
+    .cita-doctor {
+      font-family: 'Julius Sans One', sans-serif; font-size: 9px;
+      color: rgba(255,255,255,0.55); letter-spacing: 1px;
+    }
+    .cita-badge {
+      font-family: 'Julius Sans One', sans-serif; font-size: 9px;
+      color: rgba(255,255,255,0.6); letter-spacing: 1px;
+      background: rgba(255,255,255,0.15); padding: 2px 8px;
+      border-radius: 10px; width: fit-content;
+    }
+    .cita-arrow { color: rgba(255,255,255,0.5); font-size: 22px; }
+
+    /* Empty state */
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; flex: 1; gap: 14px; padding: 40px 0;
+    }
+    .empty-icon { font-size: 56px; opacity: 0.3; }
+    .empty-text {
+      font-family: 'Julius Sans One', sans-serif; font-size: 13px;
+      color: #8aabb8; letter-spacing: 2px; text-align: center;
+    }
+
+    /* Loading */
+    .loading-state {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; flex: 1; gap: 16px;
+    }
+    .spinner {
+      width: 36px; height: 36px; border: 4px solid rgba(0,149,255,0.2);
+      border-top-color: #0095FF; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      font-family: 'Julius Sans One', sans-serif; font-size: 12px;
+      color: #8aabb8; letter-spacing: 2px;
+    }
+
+
+    .spacer { flex: 1; min-height: 16px; }
+    .footer {
+      height: 80px; background: #004057; border-radius: 0 0 48px 48px;
+      flex-shrink: 0; display: flex; align-items: center;
+      justify-content: center; gap: 14px;
+    }
+    .footer-text {
+      font-family: 'Julius Sans One', sans-serif; font-size: 18px;
+      font-weight: 700; color: #ffffff; letter-spacing: 3px;
+    }
+
+    .toast {
+      position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%);
+      background: #004057; color: #fff; padding: 12px 24px; border-radius: 30px;
+      font-family: 'Julius Sans One', sans-serif; font-size: 13px; white-space: nowrap;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3); z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+    .toast.error-toast { background: #e53935; }
+  </style>
+</head>
+<body>
+<div class="screen">
+
+  <div class="header">
+    <button class="back-btn" onclick="window.location.href='index-medico.html'">🩺</button>
+  </div>
+
+  <div class="content" id="mainContent">
+    <!-- Loading inicial -->
+    <div class="loading-state" id="loadingState">
+      <div class="spinner"></div>
+      <span class="loading-text">CARGANDO AGENDA...</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span style="font-size:20px">📋</span>
+    <span class="footer-text">CITAS AGENDADAS</span>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  const API_URL = 'http://localhost:3000/api';
+
+  // Variable global para guardar las citas cargadas
+  let citasGlobal = [];
+
+  function mostrarToast(msg, tipo) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (tipo ? ' ' + tipo : '');
+    setTimeout(() => t.className = 'toast', 2800);
+  }
+
+  function avatarEmoji(genero) {
+    if (!genero) return '👤';
+    const g = genero.toLowerCase();
+    if (g === 'femenino' || g === 'mujer' || g === 'f') return '👩';
+    if (g === 'masculino' || g === 'hombre' || g === 'm') return '👨';
+    return '👤';
+  }
+
+  function tipoBadge(tipo) {
+    const mapa = {
+      primera_vez: 'PRIMERA VEZ',
+      seguimiento: 'SEGUIMIENTO',
+      urgencia:    'URGENCIA',
+      control:     'CONTROL'
+    };
+    return mapa[tipo] || tipo.toUpperCase();
+  }
+
+  function renderAgenda(citas) {
+    const content = document.getElementById('mainContent');
+
+    // Fecha de hoy
+    const hoy = new Date();
+    const fechaStr = hoy.toLocaleDateString('es-MX', {
+      weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+    }).toUpperCase();
+
+    let html = `
+      <div class="top-row">
+        <p class="page-title">CITAS DEL DÍA</p>
+        <span class="date-label">${fechaStr.split(',')[0]}</span>
+      </div>
+      <span class="date-label" style="font-size:10px; color:#004057; letter-spacing:1px">
+        ${fechaStr}
+      </span>
+    `;
+
+    if (citas.length === 0) {
+      html += `
+        <div class="empty-state">
+          <div class="empty-icon">📅</div>
+          <p class="empty-text">SIN CITAS PARA HOY</p>
+        </div>`;
+    } else {
+      // Guardar en variable global para acceso por índice
+      citasGlobal = citas;
+
+      html += `<div class="cita-list">`;
+      citas.forEach((c, i) => {
+        const completada = c.estatus === 'completada';
+        html += `
+          <div class="cita-card ${completada ? 'completada' : ''}"
+               onclick="verCita(${i})">
+            <div class="cita-avatar">${avatarEmoji(c.genero)}</div>
+            <div class="cita-info">
+              <span class="cita-nombre">${c.nombre_paciente.toUpperCase()}</span>
+              <span class="cita-hora">${c.hora_display}</span>
+            </div>
+            <span class="cita-arrow">›</span>
+          </div>`;
+      });
+      html += `</div>`;
+    }
+
+    html += `<div class="spacer"></div>`;
+    content.innerHTML = html;
+  }
+
+  function verCita(index) {
+    const cita = citasGlobal[index];
+    if (!cita) return;
+    sessionStorage.setItem('citaData', JSON.stringify(cita));
+    window.location.href = 'descripcion-cita.html';
+  }
+
+  async function cargarAgenda() {
+    const token = localStorage.getItem('token');
+
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+
+      const res = await fetch(`${API_URL}/citas-medico/hoy-todos`, { headers });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        mostrarToast(err.error || 'Error al cargar agenda', 'error-toast');
+        renderAgenda([]);
+        return;
+      }
+
+      const citas = await res.json();
+      renderAgenda(citas);
+    } catch(e) {
+      console.error(e);
+      mostrarToast('Error de conexión', 'error-toast');
+      renderAgenda([]);
+    }
+  }
+
+  cargarAgenda();
+</script>
+</body>
+</html>

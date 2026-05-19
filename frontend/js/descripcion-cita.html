@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=440px, initial-scale=1.0" />
+  <title>Descripción de Cita</title>
+  <link href="https://fonts.googleapis.com/css2?family=Julius+Sans+One&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; background: #8faab5;
+      font-family: 'Julius Sans One', sans-serif;
+    }
+    .screen {
+      position: relative; width: 440px; height: 956px; background: #FFFFFF;
+      overflow: hidden; box-shadow: 0 12px 50px rgba(0,0,0,0.5);
+      border-radius: 48px; display: flex; flex-direction: column;
+    }
+    .header {
+      width: 100%; height: 90px; background: #004057;
+      border-radius: 48px 48px 0 0; flex-shrink: 0;
+      display: flex; align-items: center; padding: 0 24px;
+    }
+    .back-btn {
+      width: 52px; height: 52px; background: #0095FF; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; cursor: pointer; border: none; flex-shrink: 0;
+      transition: background 0.18s, transform 0.12s;
+    }
+    .back-btn:hover { background: #007ed6; }
+    .back-btn:active { transform: scale(0.93); }
+
+    .content {
+      flex: 1; overflow-y: auto; padding: 28px 24px 16px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .content::-webkit-scrollbar { width: 4px; }
+    .content::-webkit-scrollbar-thumb { background: #0095FF; border-radius: 4px; }
+
+    .patient-hero {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 10px 0 4px;
+    }
+    .patient-avatar {
+      width: 72px; height: 72px; background: linear-gradient(135deg, #0071b3, #0095FF);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 38px; box-shadow: 0 4px 18px rgba(0,149,255,0.35);
+    }
+    .patient-name {
+      font-family: 'Julius Sans One', sans-serif; font-size: 17px;
+      font-weight: 700; color: #004057; letter-spacing: 2px; text-align: center;
+    }
+    .patient-sub {
+      font-family: 'Julius Sans One', sans-serif; font-size: 11px;
+      color: #8aabb8; letter-spacing: 2px;
+    }
+
+    .detail-card {
+      background: #f0f4f7; border-radius: 22px;
+      padding: 22px 22px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .detail-row {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .detail-label {
+      font-family: 'Julius Sans One', sans-serif; font-size: 9px;
+      color: #8aabb8; letter-spacing: 2.5px; text-transform: uppercase;
+    }
+    .detail-value {
+      font-family: 'Julius Sans One', sans-serif; font-size: 13px;
+      color: #004057; letter-spacing: 1px; line-height: 1.5;
+    }
+    .divider {
+      height: 1px; background: rgba(0,64,87,0.08); margin: 0 -4px;
+    }
+
+    .estatus-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 14px; border-radius: 20px;
+      font-family: 'Julius Sans One', sans-serif; font-size: 10px;
+      letter-spacing: 1.5px; width: fit-content;
+    }
+    .estatus-badge.pendiente   { background: rgba(0,149,255,0.12); color: #0071b3; }
+    .estatus-badge.completada  { background: rgba(13,122,122,0.12); color: #0a6060; }
+    .estatus-badge.en_curso    { background: rgba(255,160,0,0.15);  color: #b36a00; }
+
+    .hora-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, #0071b3, #0095FF);
+      border-radius: 20px; padding: 6px 18px;
+      font-family: 'Julius Sans One', sans-serif; font-size: 13px;
+      color: #fff; letter-spacing: 1.5px; width: fit-content;
+    }
+
+    /* Toast de confirmación */
+    .toast {
+      position: absolute;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #004057;
+      color: #fff;
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 11px;
+      letter-spacing: 2px;
+      padding: 10px 24px;
+      border-radius: 20px;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .spacer { flex: 1; min-height: 16px; }
+
+    .footer {
+      height: 80px; background: #004057; border-radius: 0 0 48px 48px;
+      flex-shrink: 0; display: flex; align-items: center;
+      justify-content: center; gap: 14px;
+    }
+    .footer-text {
+      font-family: 'Julius Sans One', sans-serif; font-size: 18px;
+      font-weight: 700; color: #ffffff; letter-spacing: 3px;
+    }
+
+    .error-state {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; flex: 1; gap: 14px;
+    }
+    .error-icon { font-size: 48px; opacity: 0.3; }
+    .error-text {
+      font-family: 'Julius Sans One', sans-serif; font-size: 13px;
+      color: #8aabb8; letter-spacing: 2px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+<div class="screen">
+
+  <div class="header">
+    <button class="back-btn" onclick="window.history.back()">‹</button>
+  </div>
+
+  <div class="content" id="mainContent">
+    <div class="error-state">
+      <div class="error-icon">📋</div>
+      <p class="error-text">CARGANDO...</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">✓ CITA MARCADA COMO COMPLETADA</div>
+
+  <div class="footer">
+    <span style="font-size:20px">🩺</span>
+    <span class="footer-text">DESCRIPCIÓN DE LA CITA</span>
+  </div>
+
+</div>
+
+<script>
+  function avatarEmoji(genero) {
+    if (!genero) return '👤';
+    const g = genero.toLowerCase();
+    if (g === 'femenino' || g === 'mujer' || g === 'f') return '👩';
+    if (g === 'masculino' || g === 'hombre' || g === 'm') return '👨';
+    return '👤';
+  }
+
+  function tipoBadge(tipo) {
+    const mapa = {
+      primera_vez: 'PRIMERA VEZ',
+      seguimiento: 'SEGUIMIENTO',
+      urgencia:    'URGENCIA',
+      control:     'CONTROL'
+    };
+    return mapa[tipo] || (tipo ? tipo.toUpperCase() : '—');
+  }
+
+  function estatusInfo(estatus) {
+    const mapa = {
+      pendiente:   { clase: 'pendiente',  emoji: '🕐', label: 'PENDIENTE' },
+      completada:  { clase: 'completada', emoji: '✅', label: 'COMPLETADA' },
+      en_curso:    { clase: 'en_curso',   emoji: '⚡', label: 'EN CURSO' },
+    };
+    return mapa[estatus] || { clase: 'pendiente', emoji: '🕐', label: (estatus || 'PENDIENTE').toUpperCase() };
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function render(cita) {
+    const content = document.getElementById('mainContent');
+    const est = estatusInfo(cita.estatus);
+    content.innerHTML = `
+      <div class="patient-hero">
+        <div class="patient-avatar">${avatarEmoji(cita.genero)}</div>
+        <p class="patient-name">${cita.nombre_paciente.toUpperCase()}</p>
+        <span class="patient-sub">${cita.edad ? cita.edad + ' AÑOS' : ''}</span>
+      </div>
+
+      <div class="detail-card">
+
+        <div class="detail-row">
+          <span class="detail-label">Horario</span>
+          <div class="hora-pill">🕐 ${cita.hora_display}</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="detail-row">
+          <span class="detail-label">Estatus</span>
+          <div id="estatusBadge" class="estatus-badge ${est.clase}">
+            ${est.emoji} ${est.label}
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="detail-row">
+          <span class="detail-label">Motivo de consulta</span>
+          <span class="detail-value">${cita.motivo || '—'}</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="detail-row">
+          <span class="detail-label">Teléfono</span>
+          <span class="detail-value">${cita.telefono || '—'}</span>
+        </div>
+
+        ${cita.notas ? `
+        <div class="divider"></div>
+        <div class="detail-row">
+          <span class="detail-label">Notas adicionales</span>
+          <span class="detail-value">${cita.notas}</span>
+        </div>` : ''}
+
+      </div>
+
+      <div class="spacer"></div>
+    `;
+  }
+
+  function init() {
+    const raw = sessionStorage.getItem('citaData');
+    if (!raw) {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="error-state">
+          <div class="error-icon">📭</div>
+          <p class="error-text">NO SE ENCONTRÓ INFORMACIÓN DE LA CITA</p>
+        </div>`;
+      return;
+    }
+    try {
+      const cita = JSON.parse(raw);
+      render(cita);
+    } catch(e) {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="error-state">
+          <div class="error-icon">⚠️</div>
+          <p class="error-text">ERROR AL LEER LA CITA</p>
+        </div>`;
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

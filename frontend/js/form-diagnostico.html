@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=440px, initial-scale=1.0" />
+  <title>Registrar Diagnóstico</title>
+  <link href="https://fonts.googleapis.com/css2?family=Julius+Sans+One&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #8faab5;
+      font-family: 'Julius Sans One', sans-serif;
+    }
+
+    .screen {
+      position: relative;
+      width: 440px;
+      height: 956px;
+      background: #FFFFFF;
+      overflow: hidden;
+      box-shadow: 0 12px 50px rgba(0,0,0,0.5);
+      border-radius: 48px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      width: 100%;
+      height: 90px;
+      background: #004057;
+      border-radius: 48px 48px 0 0;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+    }
+
+    .back-btn {
+      width: 52px;
+      height: 52px;
+      background: #0095FF;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      cursor: pointer;
+      border: none;
+      flex-shrink: 0;
+      transition: background 0.18s, transform 0.12s;
+    }
+
+    .back-btn:hover { background: #007ed6; }
+    .back-btn:active { transform: scale(0.93); }
+
+    /* Content */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 32px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .content::-webkit-scrollbar { width: 4px; }
+    .content::-webkit-scrollbar-thumb { background: #0095FF; border-radius: 4px; }
+
+    /* Page title */
+    .page-title {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #004057;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+    }
+
+    /* Info del paciente */
+    .patient-info {
+      background: #e8f0f5;
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .patient-info p {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 12px;
+      color: #004057;
+      line-height: 1.8;
+      letter-spacing: 0.5px;
+    }
+
+    /* Field groups */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .field-label {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #004057;
+      letter-spacing: 1.5px;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      background: #ffffff;
+      border: 2px solid #b0c8d4;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: #333;
+      outline: none;
+      font-family: 'Julius Sans One', sans-serif;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      resize: none;
+    }
+
+    input[type="text"] { height: 54px; }
+    textarea { height: 100px; }
+
+    input:focus, textarea:focus {
+      border-color: #0095FF;
+      box-shadow: 0 0 0 3px rgba(0,149,255,0.15);
+    }
+
+    /* Footer */
+    .footer {
+      height: 80px;
+      background: transparent;
+      border-radius: 0 0 48px 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-btn {
+      width: 180px;
+      height: 48px;
+      background: #0095FF;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      transition: background 0.18s, transform 0.12s;
+      gap: 8px;
+    }
+
+    .footer-btn:hover { background: #007ed6; }
+    .footer-btn:active { transform: scale(0.96); }
+    .footer-btn:disabled { background: #b0c8d4; cursor: not-allowed; }
+
+    .footer-text {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 4px;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .spinner.show { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #004057;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 13px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; }
+    .toast.success { background: #0d7a7a; }
+    .toast.error-toast { background: #e53935; }
+  </style>
+</head>
+<body>
+
+<div class="screen">
+
+  <!-- Header -->
+  <div class="header">
+    <button class="back-btn" onclick="window.location.href='registrar-diagnostico.html'">←</button>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <p class="page-title">REGISTRAR DIAGNÓSTICO</p>
+
+    <!-- Info del paciente (se rellena si viene de búsqueda) -->
+    <div class="patient-info" id="patientInfo">
+      <p id="infoNombre"></p>
+      <p id="infoEdad"></p>
+      <p id="infoMotivo"></p>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Diagnóstico</label>
+      <input type="text" id="diagnostico" />
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Síntomas</label>
+      <input type="text" id="sintomas" />
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Tratamiento</label>
+      <textarea id="tratamiento"></textarea>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <button class="footer-btn" id="btnRegistrar" onclick="registrar()">
+      <div class="spinner" id="spinner"></div>
+      <span class="footer-text" id="btnLabel">REGISTRAR</span>
+    </button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+</div>
+
+<script>
+  const API_URL = 'http://localhost:3000/api';
+  let citaActual = null;
+
+  // ── Cargar datos del paciente desde sessionStorage ──
+  window.addEventListener('DOMContentLoaded', () => {
+    const raw = sessionStorage.getItem('citaDiagnostico');
+    if (raw) {
+      try {
+        citaActual = JSON.parse(raw);
+        const info = document.getElementById('patientInfo');
+        info.style.display = 'block';
+        document.getElementById('infoNombre').textContent  = 'Paciente: ' + citaActual.nombre_paciente;
+        document.getElementById('infoEdad').textContent    = 'Edad: '     + citaActual.edad;
+        document.getElementById('infoMotivo').textContent  = 'Motivo: '   + citaActual.motivo;
+
+        // Pre-rellenar si ya tenía diagnóstico previo
+        if (citaActual.diagnostico)  document.getElementById('diagnostico').value = citaActual.diagnostico;
+        if (citaActual.sintomas)     document.getElementById('sintomas').value     = citaActual.sintomas;
+        if (citaActual.tratamiento)  document.getElementById('tratamiento').value  = citaActual.tratamiento;
+      } catch(e) {
+        console.warn('No se pudo leer la cita del sessionStorage', e);
+      }
+    }
+  });
+
+  function mostrarToast(msg, tipo) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (tipo ? ' ' + tipo : '');
+    setTimeout(() => t.className = 'toast', 2800);
+  }
+
+  function setGuardando(estado) {
+    const btn     = document.getElementById('btnRegistrar');
+    const spinner = document.getElementById('spinner');
+    const label   = document.getElementById('btnLabel');
+    btn.disabled = estado;
+    spinner.className = 'spinner' + (estado ? ' show' : '');
+    label.style.display = estado ? 'none' : 'inline';
+  }
+
+  async function registrar() {
+    const d  = document.getElementById('diagnostico').value.trim();
+    const s  = document.getElementById('sintomas').value.trim();
+    const tr = document.getElementById('tratamiento').value.trim();
+
+    if (!d && !s && !tr) {
+      mostrarToast('Completa al menos un campo', 'error-toast');
+      return;
+    }
+
+    if (!citaActual) {
+      // Sin cita vinculada — modo offline (no debería ocurrir en flujo normal)
+      mostrarToast('No hay cita seleccionada', 'error-toast');
+      return;
+    }
+
+    const token = localStorage.getItem('token');
+    if (!token) {
+      mostrarToast('Sesión expirada', 'error-toast');
+      setTimeout(() => window.location.href = '/', 1500);
+      return;
+    }
+
+    setGuardando(true);
+
+    try {
+      const res = await fetch(`${API_URL}/diagnostico/${citaActual.id_cita}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type':  'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({
+          diagnostico:  d  || null,
+          sintomas:     s  || null,
+          tratamiento:  tr || null
+        })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        mostrarToast(data.error || 'Error al registrar', 'error-toast');
+        setGuardando(false);
+        return;
+      }
+
+      // Limpiar sesión y feedback al médico
+      sessionStorage.removeItem('citaDiagnostico');
+      mostrarToast('Diagnóstico registrado correctamente', 'success');
+
+      // Regresar al inicio después de 1.8 s
+      setTimeout(() => window.location.href = 'registrar-diagnostico.html', 1800);
+
+    } catch(err) {
+      console.error(err);
+      mostrarToast('Error de conexión', 'error-toast');
+      setGuardando(false);
+    }
+  }
+</script>
+
+</body>
+</html>

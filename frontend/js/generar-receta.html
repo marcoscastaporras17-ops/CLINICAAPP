@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=440px, initial-scale=1.0" />
+  <title>Generar Receta</title>
+  <link href="https://fonts.googleapis.com/css2?family=Julius+Sans+One&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; background: #8faab5;
+      font-family: 'Julius Sans One', sans-serif;
+    }
+    .screen {
+      position: relative; width: 440px; height: 956px;
+      background: #FFFFFF; overflow: hidden;
+      box-shadow: 0 12px 50px rgba(0,0,0,0.5);
+      border-radius: 48px; display: flex; flex-direction: column;
+    }
+    .header {
+      width: 100%; height: 90px; background: #004057;
+      border-radius: 48px 48px 0 0; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+    }
+    .back-btn {
+      width: 52px; height: 52px; background: #0095FF;
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 26px; cursor: pointer;
+      border: none; flex-shrink: 0;
+      transition: background 0.18s, transform 0.12s;
+    }
+    .back-btn:hover { background: #007ed6; }
+    .back-btn:active { transform: scale(0.93); }
+    .header-title { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: 3px; }
+
+    .content {
+      flex: 1; overflow-y: auto; padding: 24px 24px 16px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .content::-webkit-scrollbar { width: 4px; }
+    .content::-webkit-scrollbar-thumb { background: #0095FF; border-radius: 4px; }
+
+    /* ── Search bar estilo imagen ── */
+    .search-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+    .search-trigger {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: #fff;
+      border-radius: 30px;
+      border: 2px solid #e0e8f0;
+      padding: 6px 6px 6px 16px;
+      width: 100%;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-trigger:hover {
+      border-color: #0095FF;
+      box-shadow: 0 2px 14px rgba(0,149,255,0.15);
+    }
+    .search-trigger-text {
+      flex: 1;
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 12px;
+      color: #8aabb8;
+      letter-spacing: 1.5px;
+      pointer-events: none;
+      user-select: none;
+    }
+    .search-trigger-btn {
+      width: 42px; height: 42px;
+      background: #0d9d8d;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      transition: background 0.18s, transform 0.12s;
+    }
+    .search-trigger:hover .search-trigger-btn {
+      background: #0b8a7c;
+    }
+    .search-trigger:active .search-trigger-btn {
+      transform: scale(0.93);
+    }
+
+    /* Patient pill */
+    .patient-pill {
+      background: #e8f0f5;
+      border-radius: 20px;
+      padding: 14px 20px;
+      display: none;
+      width: 100%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.18s, background 0.18s, transform 0.12s;
+    }
+    .patient-pill:hover { border-color: #0095FF; background: #d8ecf8; }
+    .patient-pill:active { transform: scale(0.98); }
+    .patient-pill p {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 12.5px; color: #004057;
+      line-height: 1.8; font-weight: 700; letter-spacing: 0.5px;
+    }
+    .patient-pill .pill-hint {
+      font-size: 10px; color: #0095FF;
+      letter-spacing: 1px; margin-top: 6px;
+    }
+
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 12px; flex: 1; padding: 40px 0;
+    }
+    .empty-icon { font-size: 52px; opacity: 0.4; }
+    .empty-text { font-size: 11px; color: #8aabb8; letter-spacing: 2px; text-align: center; line-height: 1.8; }
+
+    .citas-label { font-size: 10px; letter-spacing: 3px; color: #8aabb8; padding: 0 2px; }
+    .cita-card {
+      background: #f4f8fb; border: 2px solid transparent;
+      border-radius: 16px; padding: 14px 16px; cursor: pointer;
+      transition: border-color 0.18s, background 0.18s, transform 0.12s;
+    }
+    .cita-card:hover { border-color: #0095FF; background: #e8f4fb; }
+    .cita-card:active { transform: scale(0.98); }
+    .cita-fecha { font-size: 10px; color: #0095FF; letter-spacing: 2px; margin-bottom: 5px; }
+    .cita-diagnostico { font-size: 13px; font-weight: 700; color: #004057; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .cita-motivo { font-size: 10px; color: #8aabb8; letter-spacing: 1px; }
+    .cita-estatus {
+      display: inline-block; margin-top: 8px; background: #004057;
+      color: #fff; font-size: 9px; letter-spacing: 1.5px; border-radius: 20px; padding: 3px 10px;
+    }
+
+    .footer {
+      height: 80px; background: #004057;
+      border-radius: 0 0 48px 48px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .footer-text { font-family: 'Julius Sans One', sans-serif; font-size: 18px; font-weight: 700; color: #ffffff; letter-spacing: 3px; }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: absolute; inset: 0;
+      background: rgba(0,40,60,0.55);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s; border-radius: 48px;
+    }
+    .modal-overlay.show { opacity: 1; pointer-events: all; }
+
+    .modal {
+      width: 360px; background: #fff; border-radius: 24px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+      display: flex; flex-direction: column; gap: 16px;
+      transform: translateY(20px); transition: transform 0.25s;
+    }
+    .modal-overlay.show .modal { transform: translateY(0); }
+
+    .modal-title {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 14px; font-weight: 700;
+      color: #004057; letter-spacing: 2px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+
+    .field-label {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 12px; font-weight: 700;
+      color: #004057; letter-spacing: 1px;
+    }
+
+    .modal input {
+      width: 100%; height: 48px;
+      background: #f0f4f8; border: 2px solid transparent;
+      border-radius: 12px; padding: 0 14px;
+      font-size: 13px; color: #333; outline: none;
+      font-family: 'Julius Sans One', sans-serif;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .modal input:focus {
+      border-color: #0095FF;
+      box-shadow: 0 0 0 3px rgba(0,149,255,0.15);
+      background: #fff;
+    }
+    .modal input.error-field { border-color: #e53935; background: #fff5f5; }
+
+    .error-msg {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 10px; color: #e53935;
+      margin-top: 2px; display: none;
+    }
+    .error-msg.visible { display: block; }
+
+    .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+
+    .btn-cancelar {
+      flex: 1; height: 46px; background: #e0e8f0; border: none;
+      border-radius: 12px; font-family: 'Julius Sans One', sans-serif;
+      font-size: 13px; color: #004057; cursor: pointer; letter-spacing: 1px;
+      transition: background 0.18s;
+    }
+    .btn-cancelar:hover { background: #c8d8e4; }
+
+    .btn-buscar-modal {
+      flex: 1; height: 46px; background: #0095FF; border: none;
+      border-radius: 12px; font-family: 'Julius Sans One', sans-serif;
+      font-size: 13px; font-weight: 700; color: #fff; cursor: pointer;
+      letter-spacing: 2px; transition: background 0.18s;
+    }
+    .btn-buscar-modal:hover { background: #007ed6; }
+    .btn-buscar-modal:disabled { background: #9abcbc; cursor: not-allowed; }
+
+    .toast {
+      position: absolute; bottom: 100px; left: 50%;
+      transform: translateX(-50%); background: #004057; color: #fff;
+      padding: 12px 24px; border-radius: 30px;
+      font-family: 'Julius Sans One', sans-serif; font-size: 12px;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3); z-index: 50;
+      max-width: 380px; text-align: center;
+    }
+    .toast.show { opacity: 1; }
+    .toast.error-toast { background: #e53935; }
+    .toast.success { background: #0d7a7a; }
+  </style>
+</head>
+<body>
+<div class="screen">
+  <div class="header">
+    <button class="back-btn" onclick="window.location.href='index-medico.html'">🩺</button>
+    <span class="header-title">GENERAR RECETA</span>
+    <div style="width:52px;"></div>
+  </div>
+
+  <div class="content">
+    <!-- Barra de búsqueda estilo imagen -->
+    <div class="search-row">
+      <div class="search-trigger" onclick="abrirModal()">
+        <span class="search-trigger-text">BUSCAR CONSULTA...</span>
+        <div class="search-trigger-btn">🔍</div>
+      </div>
+    </div>
+
+    <!-- Pill con resultado -->
+    <button class="patient-pill" id="patientPill" onclick="irAFormulario()">
+      <p id="pillNombre"></p>
+      <p id="pillDiagnostico"></p>
+      <p id="pillFecha"></p>
+      <p class="pill-hint">TAP PARA GENERAR RECETA →</p>
+    </button>
+
+    <!-- Estado vacío -->
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">🔍</div>
+      <span class="empty-text">INGRESA EL ID DEL PACIENTE<br>Y LA FECHA DE CONSULTA</span>
+    </div>
+  </div>
+
+  <div class="footer"><span class="footer-text">GENERAR RECETA</span></div>
+
+  <!-- Modal de búsqueda -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <p class="modal-title">BUSCAR CONSULTA</p>
+
+      <div class="field-group">
+        <label class="field-label">ID Paciente</label>
+        <input type="text" id="modalId" inputmode="numeric"
+               oninput="this.value=this.value.replace(/[^0-9]/g,''); limpiarError('modalId')" />
+        <span class="error-msg" id="modalId-error">Campo obligatorio</span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Fecha y Hora de Consulta</label>
+        <input type="text" id="modalFecha" placeholder="DD/MM/AAAA HH:MM" maxlength="16"
+               oninput="formatearFechaHora(this)" />
+        <span class="error-msg" id="modalFecha-error">Formato inválido (DD/MM/AAAA HH:MM)</span>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancelar" onclick="cerrarModal()">CANCELAR</button>
+        <button class="btn-buscar-modal" id="btnBuscar" onclick="buscar()">BUSCAR</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  const API_URL = 'http://localhost:3000/api';
+  const token   = localStorage.getItem('token');
+  let citaActual = null;
+
+  if (!token) window.location.href = '/';
+
+  // ── Modal ──
+  function abrirModal() {
+    document.getElementById('modalOverlay').classList.add('show');
+    setTimeout(() => document.getElementById('modalId').focus(), 250);
+  }
+
+  function cerrarModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+    limpiarError('modalId');
+    limpiarError('modalFecha');
+    document.getElementById('modalId').value    = '';
+    document.getElementById('modalFecha').value = '';
+  }
+
+  // ── Formato fecha ──
+  function formatearFechaHora(input) {
+    let val = input.value.replace(/[^\d]/g, '');
+    let result = '';
+    if (val.length > 0)  result = val.slice(0,2);
+    if (val.length > 2)  result += '/' + val.slice(2,4);
+    if (val.length > 4)  result += '/' + val.slice(4,8);
+    if (val.length > 8)  result += ' ' + val.slice(8,10);
+    if (val.length > 10) result += ':' + val.slice(10,12);
+    input.value = result;
+    limpiarError('modalFecha');
+  }
+
+  function validarFechaHora(val) {
+    if (!/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/.test(val)) return false;
+    const [fecha, hora] = val.split(' ');
+    const [d,m,y] = fecha.split('/').map(Number);
+    const [h,min] = hora.split(':').map(Number);
+    return m>=1 && m<=12 && d>=1 && d<=31 && y>=1900 && h<=23 && min<=59;
+  }
+
+  function limpiarError(id) {
+    document.getElementById(id).classList.remove('error-field');
+    const e = document.getElementById(id + '-error');
+    if (e) e.classList.remove('visible');
+  }
+
+  function mostrarError(id, msg) {
+    document.getElementById(id).classList.add('error-field');
+    const e = document.getElementById(id + '-error');
+    if (e) { if (msg) e.textContent = msg; e.classList.add('visible'); }
+  }
+
+  function mostrarToast(msg, tipo) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (tipo ? ' '+tipo : '');
+    setTimeout(() => t.className = 'toast', 3200);
+  }
+
+  function formatearFechaDisplay(fechaISO) {
+    const d = new Date(fechaISO);
+    const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    const dia  = String(d.getDate()).padStart(2,'0');
+    const mes  = meses[d.getMonth()];
+    const anio = d.getFullYear();
+    const hora = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    return `${dia} ${mes}. ${anio} — ${hora}`;
+  }
+
+  // ── Búsqueda por ID + fecha ──
+  async function buscar() {
+    const id    = document.getElementById('modalId').value.trim();
+    const fecha = document.getElementById('modalFecha').value.trim();
+    let valido  = true;
+
+    if (!id)                           { mostrarError('modalId', 'Campo obligatorio'); valido = false; }
+    if (!fecha)                        { mostrarError('modalFecha', 'Campo obligatorio'); valido = false; }
+    else if (!validarFechaHora(fecha)) { mostrarError('modalFecha', 'Formato inválido (DD/MM/AAAA HH:MM)'); valido = false; }
+    if (!valido) return;
+
+    const btn = document.getElementById('btnBuscar');
+    btn.disabled = true;
+    btn.textContent = '...';
+
+    try {
+      const params = new URLSearchParams({ id_paciente: id, fecha });
+      const res = await fetch(`${API_URL}/recetas/buscar-cita?${params}`, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        mostrarToast(data.error || 'No se encontró la consulta', 'error-toast');
+        btn.disabled = false;
+        btn.textContent = 'BUSCAR';
+        return;
+      }
+
+      citaActual = data;
+      sessionStorage.setItem('recetaCita', JSON.stringify({
+        id_cita:         data.id_cita,
+        id_paciente:     data.id_paciente,
+        nombre_paciente: data.nombre_paciente || '',
+        edad:            '',           // el endpoint no lo devuelve
+        diagnostico:     data.diagnostico || '',
+        motivo:          data.motivo  || '',   // viene como 'motivo' desde buscar-cita
+        sintomas:        '',           // no disponible en este endpoint
+        tratamiento:     '',           // no disponible en este endpoint
+        fecha_cita:      data.fecha_cita,
+      }));
+
+      // Mostrar pill
+      document.getElementById('pillNombre').textContent      = 'Paciente: ' + data.nombre_paciente;
+      document.getElementById('pillDiagnostico').textContent = 'Diagnóstico: ' + data.diagnostico;
+      document.getElementById('pillFecha').textContent       = 'Fecha: ' + formatearFechaDisplay(data.fecha_cita);
+      const pill = document.getElementById('patientPill');
+      pill.style.display = 'block';
+      document.getElementById('emptyState').style.display = 'none';
+
+      cerrarModal();
+      mostrarToast('Consulta encontrada', 'success');
+    } catch (e) {
+      mostrarToast('Error de conexión con el servidor', 'error-toast');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'BUSCAR';
+    }
+  }
+
+  function irAFormulario() {
+    if (!citaActual) return;
+    window.location.href = 'form-receta.html';
+  }
+</script>
+</body>
+</html>

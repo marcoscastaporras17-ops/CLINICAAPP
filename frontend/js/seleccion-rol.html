@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=440px, initial-scale=1.0" />
+  <title>Selección de Rol</title>
+  <link href="https://fonts.googleapis.com/css2?family=Julius+Sans+One&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #8faab5;
+      font-family: 'Julius Sans One', sans-serif;
+    }
+
+    .screen {
+      position: relative;
+      width: 440px;
+      height: 956px;
+      background: #FFFFFF;
+      overflow: hidden;
+      box-shadow: 0 12px 50px rgba(0,0,0,0.5);
+      border-radius: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Header */
+    .header-bar {
+      width: 100%;
+      height: 90px;
+      background: #004057;
+      border-radius: 48px 48px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-bar span {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 26px;
+      color: #ffffff;
+      letter-spacing: 4px;
+      font-weight: 700;
+    }
+
+    /* Content area */
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 0 30px;
+    }
+
+    .pregunta-text {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #004057;
+      text-align: center;
+      line-height: 1.4;
+      margin-bottom: 52px;
+    }
+
+    /* Role cards */
+    .roles-container {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .role-card {
+      width: 100%;
+      height: 120px;
+      border-radius: 36px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+    }
+
+    .role-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    }
+
+    .role-card:active {
+      transform: scale(0.97);
+    }
+
+    .role-card.paciente {
+      background: #0095FF;
+    }
+
+    .role-card.medico {
+      background: #004057;
+    }
+
+    .role-icon {
+      font-size: 36px;
+      line-height: 1;
+    }
+
+    .role-label {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 3px;
+    }
+
+    /* Footer bar */
+    .footer-bar {
+      width: 100%;
+      height: 90px;
+      background: #004057;
+      border-radius: 0 0 48px 48px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="screen">
+
+  <div class="header-bar">
+    <span>CLÍNICA</span>
+  </div>
+
+  <div class="content">
+    <p class="pregunta-text">¿Cuál es tu rol en la clínica?</p>
+
+    <div class="roles-container">
+      <button class="role-card paciente" onclick="seleccionarRol('paciente')">
+        <span class="role-icon">🧑‍⚕️</span>
+        <span class="role-label">PACIENTE</span>
+      </button>
+      <button class="role-card medico" onclick="seleccionarRol('medico')">
+        <span class="role-icon">👨‍⚕️</span>
+        <span class="role-label">MÉDICO</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="footer-bar"></div>
+
+</div>
+
+<script>
+  function seleccionarRol(rol) {
+    localStorage.setItem('rolSeleccionado', rol);
+    if (rol === 'paciente') {
+      window.location.href = 'pantalla-rol-paciente.html';
+    } else {
+      window.location.href = 'pantalla-rol-medico.html';
+    }
+  }
+</script>
+
+</body>
+</html>

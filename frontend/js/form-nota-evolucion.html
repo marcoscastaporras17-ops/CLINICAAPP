@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=440px, initial-scale=1.0" />
+  <title>Nota de Evolución</title>
+  <link href="https://fonts.googleapis.com/css2?family=Julius+Sans+One&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #8faab5;
+      font-family: 'Julius Sans One', sans-serif;
+    }
+
+    .screen {
+      position: relative;
+      width: 440px;
+      height: 956px;
+      background: #FFFFFF;
+      overflow: hidden;
+      box-shadow: 0 12px 50px rgba(0,0,0,0.5);
+      border-radius: 48px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      width: 100%;
+      height: 90px;
+      background: #004057;
+      border-radius: 48px 48px 0 0;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+    }
+
+    .back-btn {
+      width: 52px;
+      height: 52px;
+      background: #0095FF;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      cursor: pointer;
+      border: none;
+      flex-shrink: 0;
+      transition: background 0.18s, transform 0.12s;
+    }
+
+    .back-btn:hover { background: #007ed6; }
+    .back-btn:active { transform: scale(0.93); }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 28px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .content::-webkit-scrollbar { width: 4px; }
+    .content::-webkit-scrollbar-thumb { background: #0095FF; border-radius: 4px; }
+
+    .page-title {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #004057;
+      letter-spacing: 2px;
+    }
+
+    /* Info del paciente (solo lectura) */
+    .patient-info {
+      background: #d8ecf8;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .patient-info p {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 11.5px;
+      color: #004057;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      line-height: 1.7;
+    }
+
+    /* Bubble contenedor de preguntas y respuestas */
+    .chat-bubble {
+      background: #e8f0f5;
+      border-radius: 20px;
+      padding: 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* Cada bloque pregunta + respuesta */
+    .qa-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(0,64,87,0.10);
+    }
+
+    .qa-block:first-child { padding-top: 0; }
+    .qa-block:last-child  { border-bottom: none; padding-bottom: 0; }
+
+    .qa-question {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: #004057;
+      letter-spacing: 1px;
+      line-height: 1.5;
+    }
+
+    .qa-answer {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid #b0c8d4;
+      border-radius: 0;
+      padding: 6px 2px;
+      font-size: 12px;
+      color: #333;
+      outline: none;
+      font-family: 'Julius Sans One', sans-serif;
+      resize: none;
+      min-height: 36px;
+      line-height: 1.6;
+      transition: border-color 0.2s;
+    }
+
+    .qa-answer:focus { border-bottom-color: #0095FF; }
+    .qa-answer.error-field { border-bottom-color: #e53935; }
+    .qa-answer::placeholder { color: #a0b8c4; font-size: 11px; }
+
+    .error-msg {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 10px;
+      color: #e53935;
+      display: none;
+    }
+
+    .error-msg.visible { display: block; }
+
+    /* Botón REGISTRAR */
+    .registrar-btn {
+      width: 180px;
+      height: 48px;
+      background: #0095FF;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.12s;
+      border: none;
+      align-self: center;
+      margin-top: 4px;
+    }
+
+    .registrar-btn:hover  { background: #007ed6; }
+    .registrar-btn:active { transform: scale(0.96); }
+    .registrar-btn:disabled { background: #a0c8f0; cursor: not-allowed; }
+
+    .registrar-btn-text {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 3px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .footer {
+      height: 80px;
+      background: #004057;
+      border-radius: 0 0 48px 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-text {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 2px;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #004057;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 13px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      z-index: 50;
+    }
+
+    .toast.show    { opacity: 1; }
+    .toast.success { background: #0d7a7a; }
+    .toast.error-toast { background: #e53935; }
+
+    /* Si no hay cita en sesión */
+    .no-cita-msg {
+      text-align: center;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .no-cita-msg p {
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 13px;
+      color: #8aabb8;
+      letter-spacing: 1px;
+    }
+
+    .btn-volver {
+      padding: 12px 32px;
+      background: #0095FF;
+      border: none;
+      border-radius: 20px;
+      color: #fff;
+      font-family: 'Julius Sans One', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      letter-spacing: 2px;
+    }
+
+    .btn-volver:hover { background: #007ed6; }
+  </style>
+</head>
+<body>
+
+<div class="screen">
+
+  <div class="header">
+    <button class="back-btn" onclick="window.location.href='notas-evolucion.html'">🩺</button>
+  </div>
+
+  <div class="content" id="mainContent">
+    <!-- Se llena dinámicamente según si hay cita en sesión -->
+  </div>
+
+  <div class="footer">
+    <span class="footer-text">NOTA DE EVOLUCIÓN</span>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+</div>
+
+<script>
+  const API_URL = 'http://localhost:3000/api';
+
+  // ── Cargar datos de la cita desde sessionStorage ──
+  const citaRaw  = sessionStorage.getItem('citaNota');
+  const cita     = citaRaw ? JSON.parse(citaRaw) : null;
+  const content  = document.getElementById('mainContent');
+
+  if (!cita) {
+    // No hay cita seleccionada → mostrar aviso
+    content.innerHTML = `
+      <div class="no-cita-msg">
+        <p>NO HAY CONSULTA SELECCIONADA</p>
+        <p style="font-size:11px">Regresa y busca una consulta primero</p>
+        <button class="btn-volver" onclick="window.location.href='notas-evolucion.html'">VOLVER</button>
+      </div>
+    `;
+  } else {
+    // Formatear fecha de la cita
+    const fechaObj     = new Date(cita.fecha_cita);
+    const fechaDisplay = fechaObj.toLocaleDateString('es-MX', {
+      day: '2-digit', month: 'long', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+
+    content.innerHTML = `
+      <p class="page-title">NOTA DE EVOLUCIÓN:</p>
+
+      <!-- Info paciente (solo lectura) -->
+      <div class="patient-info">
+        <p>👤 ${cita.nombre_paciente}</p>
+        <p>🩺 ${cita.motivo || 'Sin motivo registrado'}</p>
+        <p>📋 ${cita.diagnostico || 'Sin diagnóstico previo'}</p>
+        <p>📅 ${fechaDisplay}</p>
+      </div>
+
+      <!-- Formulario bubble -->
+      <div class="chat-bubble">
+
+        <div class="qa-block">
+          <p class="qa-question">¿CÓMO HA EVOLUCIONADO EL PACIENTE?</p>
+          <textarea class="qa-answer" id="q1" rows="2"
+            placeholder="Describe la evolución..."></textarea>
+          <span class="error-msg" id="q1-error">Campo obligatorio</span>
+        </div>
+
+        <div class="qa-block">
+          <p class="qa-question">ESTADO ACTUAL:</p>
+          <textarea class="qa-answer" id="q2" rows="1"
+            placeholder="Estable / Mejora / Deterioro..."></textarea>
+          <span class="error-msg" id="q2-error">Campo obligatorio</span>
+        </div>
+
+        <div class="qa-block">
+          <p class="qa-question">SÍNTOMAS ACTUALES:</p>
+          <textarea class="qa-answer" id="q3" rows="2"
+            placeholder="Lista de síntomas presentes..."></textarea>
+          <span class="error-msg" id="q3-error">Campo obligatorio</span>
+        </div>
+
+        <div class="qa-block">
+          <p class="qa-question">¿REQUIERE NUEVO TRATAMIENTO?</p>
+          <textarea class="qa-answer" id="q4" rows="1"
+            placeholder="Sí / No — especifica si es necesario..."></textarea>
+          <span class="error-msg" id="q4-error">Campo obligatorio</span>
+        </div>
+
+      </div>
+
+      <!-- Botón registrar -->
+      <button class="registrar-btn" id="btnRegistrar" onclick="registrar()">
+        <span class="registrar-btn-text">REGISTRAR</span>
+      </button>
+    `;
+
+    // Auto-resize textareas
+    document.querySelectorAll('.qa-answer').forEach(ta => {
+      ta.addEventListener('input', function () {
+        this.style.height = 'auto';
+        this.style.height = this.scrollHeight + 'px';
+        limpiarError(this.id);
+      });
+    });
+  }
+
+  // ── Helpers ──
+  function limpiarError(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('error-field');
+    const e = document.getElementById(id + '-error');
+    if (e) e.classList.remove('visible');
+  }
+
+  function mostrarErrorField(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('error-field');
+    const e = document.getElementById(id + '-error');
+    if (e) e.classList.add('visible');
+  }
+
+  function mostrarToast(msg, tipo) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (tipo ? ' ' + tipo : '');
+    setTimeout(() => t.className = 'toast', 2800);
+  }
+
+  function setLoading(loading) {
+    const btn = document.getElementById('btnRegistrar');
+    if (!btn) return;
+    btn.disabled = loading;
+    btn.innerHTML = loading
+      ? '<span class="spinner"></span>'
+      : '<span class="registrar-btn-text">REGISTRAR</span>';
+  }
+
+  // ── Registrar nota en el servidor ──
+  async function registrar() {
+    if (!cita) return;
+
+    const evolucion         = (document.getElementById('q1')?.value || '').trim();
+    const estado_actual     = (document.getElementById('q2')?.value || '').trim();
+    const sintomas_actuales = (document.getElementById('q3')?.value || '').trim();
+    const nuevo_tratamiento = (document.getElementById('q4')?.value || '').trim();
+
+    // Validar campos obligatorios
+    let valido = true;
+    if (!evolucion)         { mostrarErrorField('q1'); valido = false; }
+    if (!estado_actual)     { mostrarErrorField('q2'); valido = false; }
+    if (!sintomas_actuales) { mostrarErrorField('q3'); valido = false; }
+    if (!nuevo_tratamiento) { mostrarErrorField('q4'); valido = false; }
+    if (!valido) return;
+
+    setLoading(true);
+
+    try {
+      const token    = localStorage.getItem('token');
+      const response = await fetch(`${API_URL}/notas-evolucion/${cita.id_cita}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          evolucion,
+          estado_actual,
+          sintomas_actuales,
+          nuevo_tratamiento
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        mostrarToast(data.error || 'Error al registrar la nota', 'error-toast');
+        return;
+      }
+
+      // Limpiar sessionStorage y redirigir
+      sessionStorage.removeItem('citaNota');
+      mostrarToast('Nota registrada correctamente', 'success');
+      setTimeout(() => { window.location.href = 'index-medico.html'; }, 2500);
+
+    } catch (err) {
+      console.error(err);
+      mostrarToast('Error de conexión con el servidor', 'error-toast');
+    } finally {
+      setLoading(false);
+    }
+  }
+</script>
+
+</body>
+</html>
